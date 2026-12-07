@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="editor-nonce" content="{{nonce}}">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{{nonce}}'; style-src {{csp}} 'nonce-{{nonce}}';">
+    <link rel="stylesheet" href="{{theme}}">
+    <link rel="stylesheet" href="{{stylesheet}}">
+    <title>AnyPeakZ</title>
+</head>
+<body class="workbook">
+    <header class="top">
+        <div class="toolbar" aria-label="{{t_toolbar}}">
+            <div class="tools sheet-toolbar">
+                <output id="cell-address" aria-label="{{t_cell}}" class="cell-address">A1</output>
+                <label for="cell-value" aria-hidden="true">ƒx</label>
+                <textarea id="cell-value" aria-label="{{t_cellValue}}" rows="1" spellcheck="false"></textarea>
+            </div>
+        </div>
+    </header>
+    <div id="sheet-notice" class="notice" role="alert" hidden></div>
+    <div id="source-notice" class="notice" role="alert" hidden><span></span><button type="button" id="source-keep-local" hidden></button><button type="button" id="source-use-file" hidden>{{t_useFile}}</button></div>
+    <div id="sheet-workspace" class="workspace"><main id="sheet-viewport" class="sheet-viewport" role="grid" tabindex="0" aria-label="{{t_spreadsheet}}">
+        <div id="sheet-surface" class="sheet-surface">
+            <div class="sheet-cells" id="sheet-cells"></div>
+            <textarea class="sheet-edit" id="sheet-edit" aria-label="{{t_cellValue}}" spellcheck="false" hidden></textarea>
+            <div class="sheet-headers" id="sheet-headers"></div>
+        </div>
+    </main><div id="sheet-source" class="text-source-pane" hidden></div></div>
+    <footer id="sheet-tabs" class="sheet-tabs" role="tablist" aria-label="{{t_worksheets}}" hidden></footer>
+    <script defer nonce="{{nonce}}" src="{{script}}"></script>
+</body>
+</html>

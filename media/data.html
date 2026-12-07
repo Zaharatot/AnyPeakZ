@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="editor-nonce" content="{{nonce}}">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'nonce-{{nonce}}'; style-src {{csp}} 'nonce-{{nonce}}';">
+    <link rel="stylesheet" href="{{stylesheet}}">
+    <link rel="stylesheet" href="{{extraStylesheet}}">
+    <title>AnyPeakZ</title>
+</head>
+<body class="data-editor">
+    <header class="top">
+        <div class="toolbar" aria-label="{{t_toolbar}}">
+            <div class="tools"><div class="tool-group" id="data-format-tools" hidden></div></div>
+        </div>
+        <div class="notice" id="notice" role="alert" hidden><span></span><button type="button" id="keep-local" hidden></button><button type="button" id="use-file" hidden>{{t_useFile}}</button></div>
+        <div class="notice" id="data-error" role="alert" hidden></div>
+    </header>
+    <div class="workspace" id="data-workspace">
+        <main class="editor" id="data-content" aria-label="{{t_structuredEditor}}"></main>
+    </div>
+    <dialog id="entry-dialog">
+        <form method="dialog">
+            <label id="entry-label" for="entry-value"></label>
+            <textarea id="entry-value" rows="2" spellcheck="false"></textarea>
+            <label id="entry-type-label" for="entry-type">{{t_valueType}}</label>
+            <select id="entry-type"></select>
+            <div class="dialog-actions"><button value="cancel" formnovalidate>{{t_cancel}}</button><button value="apply" class="primary">{{t_apply}}</button></div>
+        </form>
+    </dialog>
+    <script defer nonce="{{nonce}}" src="{{script}}"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="editor-nonce" content="{{nonce}}">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{{nonce}}'; style-src {{csp}} 'nonce-{{nonce}}';">
+    <link rel="stylesheet" href="{{stylesheet}}">
+    <link rel="stylesheet" href="{{extraStylesheet}}">
+    <title>AnyPeakZ</title>
+</head>
+<body class="inspect-editor">
+    <header class="top">
+        <div class="toolbar" aria-label="{{t_mode}}">
+            <div class="tools">
+                <strong id="inspect-title"></strong>
+                <div class="tool-group" id="inspect-actions"></div>
+            </div>
+        </div>
+        <div id="inspect-error" class="notice" role="alert" hidden></div>
+        <div id="source-notice" class="notice" role="alert" hidden><span></span><button type="button" id="source-keep-local" hidden></button><button type="button" id="source-use-file" hidden>{{t_useFile}}</button></div>
+    </header>
+    <div class="workspace" id="inspect-workspace">
+        <main class="inspect-main">
+            <div id="inspect-columns" class="inspect-columns" role="row"></div>
+            <div id="inspect-match" class="inspect-match" hidden></div>
+            <div id="inspect-source-editor" class="text-source-pane" hidden></div>
+            <div id="inspect-viewport" class="inspect-viewport" tabindex="0">
+                <header id="inspect-api-heading" class="api-overview" hidden></header>
+                <div id="inspect-sheet" class="inspect-sheet"></div>
+                <div id="inspect-graph" class="inspect-graph graph-board" hidden></div>
+                <div id="inspect-load" class="inspect-load">
+                    <button id="inspect-next" type="button">{{t_inspectLoad}}</button>
+                    <span id="inspect-empty" hidden>{{t_inspectEmpty}}</span>
+                </div>
+            </div>
+            <footer class="inspect-footer"><span id="inspect-progress" role="status"></span><span id="inspect-hint"></span></footer>
+        </main>
+    </div>
+    <dialog id="inspect-dialog">
+        <form method="dialog">
+            <h2 id="inspect-dialog-title"></h2>
+            <div id="inspect-dialog-body"></div>
+            <div class="dialog-actions">
+                <button id="inspect-remove" type="button" hidden>{{t_removeEntry}}</button>
+                <button value="cancel" formnovalidate>{{t_cancel}}</button>
+                <button value="apply" class="primary">{{t_apply}}</button>
+            </div>
+        </form>
+    </dialog>
+    <script defer nonce="{{nonce}}" src="{{script}}"></script>
+</body>
+</html>

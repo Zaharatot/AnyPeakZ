@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="editor-nonce" content="{{nonce}}">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{{nonce}}'; style-src {{csp}} 'nonce-{{nonce}}'; img-src {{csp}} https: http: data:;">
+    <link rel="stylesheet" href="{{stylesheet}}">
+    <title>AnyPeakZ</title>
+</head>
+<body>
+    <header class="top">
+        <div class="toolbar" aria-label="{{t_toolbar}}">
+            <div class="tools">
+                <button id="heading" type="button" aria-label="{{t_heading}}" title="{{t_heading}}" aria-haspopup="listbox" aria-controls="heading-options" aria-expanded="false"><span>{{t_paragraph}}</span></button>
+                <div class="tool-group" role="group" aria-label="{{t_emphasis}}">
+                    <button type="button" data-action="bold" title="{{t_bold}}"><b>B</b></button>
+                    <button type="button" data-action="italic" title="{{t_italic}}"><i>I</i></button>
+                    <button type="button" data-action="underline" title="{{t_underline}}"><u>U</u></button>
+                    <button type="button" data-action="strike" title="{{t_strike}}"><s>S</s></button>
+                    <button type="button" data-action="code" title="{{t_code}}">&lt;/&gt;</button>
+                    <button type="button" data-action="link" title="{{t_link}}">↗</button>
+                </div>
+                <div class="tool-group" role="group" aria-label="{{t_blocks}}">
+                    <button type="button" data-action="bullet" title="{{t_bullet}}">•≡</button>
+                    <button type="button" data-action="ordered" title="{{t_ordered}}">1≡</button>
+                    <button type="button" data-action="task" title="{{t_task}}">☑</button>
+                    <button type="button" data-action="quote" title="{{t_quote}}">❝</button>
+                    <button type="button" data-action="codeBlock" title="{{t_codeBlock}}">[&nbsp;]</button>
+                    <button type="button" data-action="divider" title="{{t_divider}}">―</button>
+                    <button type="button" data-action="comment" title="{{t_comment}}">//</button>
+                </div>
+                <button type="button" id="insert-table" data-action="table" title="{{t_table}}"><span class="table-icon" aria-hidden="true"></span></button>
+            </div>
+        </div>
+        <div class="notice" id="notice" role="alert" hidden><span></span><button type="button" id="keep-local" hidden></button><button type="button" id="use-file" hidden>{{t_useFile}}</button></div>
+    </header>
+    <div class="workspace">
+        <nav id="outline" aria-label="{{t_outline}}" hidden></nav>
+        <div id="outline-resize" role="separator" aria-label="{{t_outlineResize}}" aria-orientation="vertical" aria-controls="outline" tabindex="0" hidden></div>
+        <main id="editor" class="editor" aria-label="{{t_editor}}"></main>
+    </div>
+    <div id="heading-options" role="listbox" aria-label="{{t_heading}}" hidden></div>
+    <dialog id="link-dialog">
+        <form method="dialog">
+            <label for="link-url">{{t_url}}</label>
+            <input id="link-url" type="text" placeholder="{{t_urlHint}}" required>
+            <div class="dialog-actions"><button value="cancel" formnovalidate>{{t_cancel}}</button><button value="apply" class="primary">{{t_apply}}</button></div>
+        </form>
+    </dialog>
+    <script defer nonce="{{nonce}}" src="{{script}}"></script>
+</body>
+</html>

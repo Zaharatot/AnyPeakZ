@@ -1,0 +1,602 @@
+{
+  "name": "markdown-studio",
+  "displayName": "AnyPeakZ",
+  "description": "%extension.description%",
+  "version": "1.6.0",
+  "publisher": "zaharatot",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Formatters",
+    "Other"
+  ],
+  "keywords": [
+    "markdown", "spreadsheet", "csv", "xlsx", "json", "yaml", "xml", "toml", "env", "openapi", "swagger",
+    "graphql", "sql", "har", "logs", "subtitles", "mermaid", "plantuml", "graphviz", "diagram"
+  ],
+  "galleryBanner": {
+    "color": "#172334",
+    "theme": "dark"
+  },
+  "main": "./src/extension.cjs",
+  "files": [
+    "package.nls.json",
+    "package.nls.ru.json",
+    "README.md",
+    "LICENSE",
+    "src/extension.cjs",
+    "src/text-sync.cjs",
+    "src/locale.cjs",
+    "src/workbook-extension.cjs",
+    "src/inspect-extension.cjs",
+    "media/editor.html",
+    "media/editor.css",
+    "media/workbook.html",
+    "media/workbook.css",
+    "media/data.html",
+    "media/data.css",
+    "media/inspect.html",
+    "media/inspect.css",
+    "dist/editor.js",
+    "dist/data-editor.js",
+    "dist/inspect-editor.js",
+    "dist/inspect-file.cjs",
+    "dist/workbook-editor.js",
+    "dist/workbook-file.cjs",
+    "dist/THIRD-PARTY-NOTICES.txt"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "vscode:prepublish": "npm run build",
+    "package": "npx --yes @vscode/vsce@3.7.1 package --no-dependencies --allow-missing-repository --out dist"
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "markdownStudio.editor",
+        "displayName": "AnyPeakZ",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "markdownStudio.sheet",
+        "displayName": "%editor.spreadsheet%",
+        "selector": [
+          {
+            "filenamePattern": "*.csv"
+          },
+          {
+            "filenamePattern": "*.tsv"
+          },
+          {
+            "filenamePattern": "*.tab"
+          },
+          {
+            "filenamePattern": "*.psv"
+          },
+          {
+            "filenamePattern": "*.ssv"
+          },
+          {
+            "filenamePattern": "*.dsv"
+          },
+          {
+            "filenamePattern": "*.xlsx"
+          },
+          {
+            "filenamePattern": "*.xlsm"
+          },
+          {
+            "filenamePattern": "*.xlsb"
+          },
+          {
+            "filenamePattern": "*.xls"
+          },
+          {
+            "filenamePattern": "*.ods"
+          },
+          {
+            "filenamePattern": "*.fods"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "markdownStudio.data",
+        "displayName": "%editor.data%",
+        "selector": [
+          {
+            "filenamePattern": "*.json"
+          },
+          {
+            "filenamePattern": "*.jsonc"
+          },
+          {
+            "filenamePattern": "*.json5"
+          },
+          {
+            "filenamePattern": "*.geojson"
+          },
+          {
+            "filenamePattern": "*.webmanifest"
+          },
+          {
+            "filenamePattern": "*.xml"
+          },
+          {
+            "filenamePattern": "*.xsd"
+          },
+          {
+            "filenamePattern": "*.xsl"
+          },
+          {
+            "filenamePattern": "*.xslt"
+          },
+          {
+            "filenamePattern": "*.svg"
+          },
+          {
+            "filenamePattern": "*.rss"
+          },
+          {
+            "filenamePattern": "*.atom"
+          },
+          {
+            "filenamePattern": "*.yaml"
+          },
+          {
+            "filenamePattern": "*.yml"
+          },
+          {
+            "filenamePattern": "*.toml"
+          },
+          {
+            "filenamePattern": "Cargo.lock"
+          },
+          {
+            "filenamePattern": "uv.lock"
+          },
+          {
+            "filenamePattern": "*.ini"
+          },
+          {
+            "filenamePattern": "*.cfg"
+          },
+          {
+            "filenamePattern": "*.conf"
+          },
+          {
+            "filenamePattern": "*.properties"
+          },
+          {
+            "filenamePattern": ".editorconfig"
+          },
+          {
+            "filenamePattern": ".npmrc"
+          },
+          {
+            "filenamePattern": "*.env"
+          },
+          {
+            "filenamePattern": ".env.*"
+          }
+        ],
+        "priority": "option"
+      },
+      {
+        "viewType": "markdownStudio.inspect",
+        "displayName": "%editor.inspect%",
+        "selector": [
+          {
+            "filenamePattern": "*openapi*.json"
+          },
+          {
+            "filenamePattern": "*openapi*.yml"
+          },
+          {
+            "filenamePattern": "*openapi*.yaml"
+          },
+          {
+            "filenamePattern": "*swagger*.json"
+          },
+          {
+            "filenamePattern": "*swagger*.yml"
+          },
+          {
+            "filenamePattern": "*swagger*.yaml"
+          },
+          {
+            "filenamePattern": "*.openapi"
+          },
+          {
+            "filenamePattern": "*.swagger"
+          },
+          {
+            "filenamePattern": "*.oas"
+          },
+          {
+            "filenamePattern": "*.srt"
+          },
+          {
+            "filenamePattern": "*.vtt"
+          },
+          {
+            "filenamePattern": "*.ass"
+          },
+          {
+            "filenamePattern": "*.ssa"
+          },
+          {
+            "filenamePattern": "*.log"
+          },
+          {
+            "filenamePattern": "*.log.*"
+          },
+          {
+            "filenamePattern": "*.jsonl"
+          },
+          {
+            "filenamePattern": "*.ndjson"
+          },
+          {
+            "filenamePattern": "*.graphql"
+          },
+          {
+            "filenamePattern": "*.graphqls"
+          },
+          {
+            "filenamePattern": "*.gql"
+          },
+          {
+            "filenamePattern": "*.gqls"
+          },
+          {
+            "filenamePattern": "*.sql"
+          },
+          {
+            "filenamePattern": "*.psql"
+          },
+          {
+            "filenamePattern": "*.pgsql"
+          },
+          {
+            "filenamePattern": "*.ddl"
+          },
+          {
+            "filenamePattern": "*.dml"
+          },
+          {
+            "filenamePattern": "*.mysql"
+          },
+          {
+            "filenamePattern": "*.har"
+          },
+          {
+            "filenamePattern": "*.har.json"
+          },
+          {
+            "filenamePattern": "*.netlog"
+          },
+          {
+            "filenamePattern": "*.netlog.json"
+          },
+          {
+            "filenamePattern": "crontab"
+          },
+          {
+            "filenamePattern": "*.crontab"
+          },
+          {
+            "filenamePattern": "*.cron"
+          },
+          {
+            "filenamePattern": "**/cron.d/*"
+          },
+          {
+            "filenamePattern": "*.timer"
+          },
+          {
+            "filenamePattern": "*.mmd"
+          },
+          {
+            "filenamePattern": "*.mermaid"
+          },
+          {
+            "filenamePattern": "*.puml"
+          },
+          {
+            "filenamePattern": "*.plantuml"
+          },
+          {
+            "filenamePattern": "*.iuml"
+          },
+          {
+            "filenamePattern": "*.uml"
+          },
+          {
+            "filenamePattern": "*.dot"
+          },
+          {
+            "filenamePattern": "*.gv"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "markdownStudio.inspectSpec",
+        "displayName": "%editor.inspectSpec%",
+        "selector": [
+          {
+            "filenamePattern": "*.json"
+          },
+          {
+            "filenamePattern": "*.yaml"
+          },
+          {
+            "filenamePattern": "*.yml"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "markdownStudio.paragraph",
+        "title": "%command.paragraph%"
+      },
+      {
+        "command": "markdownStudio.heading1",
+        "title": "%command.heading1%"
+      },
+      {
+        "command": "markdownStudio.heading2",
+        "title": "%command.heading2%"
+      },
+      {
+        "command": "markdownStudio.heading3",
+        "title": "%command.heading3%"
+      },
+      {
+        "command": "markdownStudio.heading4",
+        "title": "%command.heading4%"
+      },
+      {
+        "command": "markdownStudio.heading5",
+        "title": "%command.heading5%"
+      },
+      {
+        "command": "markdownStudio.heading6",
+        "title": "%command.heading6%"
+      },
+      {
+        "command": "markdownStudio.save",
+        "title": "%command.save%"
+      },
+      {
+        "command": "markdownStudio.search",
+        "title": "%command.search%"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "markdownStudio.save",
+          "when": "activeCustomEditorId == markdownStudio.editor || activeCustomEditorId == markdownStudio.data"
+        },
+        {
+          "command": "markdownStudio.search",
+          "when": "activeCustomEditorId == markdownStudio.editor || activeCustomEditorId == markdownStudio.data || activeCustomEditorId == markdownStudio.sheet"
+        },
+        {
+          "command": "markdownStudio.paragraph",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        },
+        {
+          "command": "markdownStudio.heading1",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        },
+        {
+          "command": "markdownStudio.heading2",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        },
+        {
+          "command": "markdownStudio.heading3",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        },
+        {
+          "command": "markdownStudio.heading4",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        },
+        {
+          "command": "markdownStudio.heading5",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        },
+        {
+          "command": "markdownStudio.heading6",
+          "when": "activeCustomEditorId == markdownStudio.editor"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "markdownStudio.save",
+        "key": "ctrl+s",
+        "mac": "cmd+s",
+        "when": "activeCustomEditorId == markdownStudio.editor || activeCustomEditorId == markdownStudio.data || activeCustomEditorId == markdownStudio.inspectSpec"
+      },
+      {
+        "command": "markdownStudio.search",
+        "key": "ctrl+f",
+        "mac": "cmd+f",
+        "when": "activeCustomEditorId == markdownStudio.editor || activeCustomEditorId == markdownStudio.data || activeCustomEditorId == markdownStudio.sheet || activeCustomEditorId == markdownStudio.inspect || activeCustomEditorId == markdownStudio.inspectSpec"
+      },
+      {
+        "command": "markdownStudio.paragraph",
+        "key": "ctrl+0",
+        "when": "activeCustomEditorId == markdownStudio.editor && webviewFocus"
+      },
+      {
+        "command": "markdownStudio.heading1",
+        "key": "ctrl+1",
+        "when": "activeCustomEditorId == markdownStudio.editor && webviewFocus"
+      },
+      {
+        "command": "markdownStudio.heading2",
+        "key": "ctrl+2",
+        "when": "activeCustomEditorId == markdownStudio.editor && webviewFocus"
+      },
+      {
+        "command": "markdownStudio.heading3",
+        "key": "ctrl+3",
+        "when": "activeCustomEditorId == markdownStudio.editor && webviewFocus"
+      },
+      {
+        "command": "markdownStudio.heading4",
+        "key": "ctrl+4",
+        "when": "activeCustomEditorId == markdownStudio.editor && webviewFocus"
+      },
+      {
+        "command": "markdownStudio.heading5",
+        "key": "ctrl+5",
+        "when": "activeCustomEditorId == markdownStudio.editor && webviewFocus"
+      },
+      {
+        "command": "markdownStudio.heading6",
+        "key": "ctrl+6",
+        "when": "activeCustomEditorId == markdownStudio.editor && webviewFocus"
+      }
+    ],
+    "configurationDefaults": {
+      "workbench.editorAssociations": {
+        "*.md": "markdownStudio.editor",
+        "*.markdown": "markdownStudio.editor",
+        "*.csv": "markdownStudio.sheet",
+        "*.tsv": "markdownStudio.sheet",
+        "*.tab": "markdownStudio.sheet",
+        "*.psv": "markdownStudio.sheet",
+        "*.ssv": "markdownStudio.sheet",
+        "*.dsv": "markdownStudio.sheet",
+        "*.xlsx": "markdownStudio.sheet",
+        "*.xlsm": "markdownStudio.sheet",
+        "*.xlsb": "markdownStudio.sheet",
+        "*.xls": "markdownStudio.sheet",
+        "*.ods": "markdownStudio.sheet",
+        "*.fods": "markdownStudio.sheet",
+        "*.json": "markdownStudio.inspectSpec",
+        "*.har.json": "markdownStudio.inspect",
+        "*.netlog.json": "markdownStudio.inspect",
+        "*.openapi": "markdownStudio.inspect",
+        "*.swagger": "markdownStudio.inspect",
+        "*.oas": "markdownStudio.inspect",
+        "*.srt": "markdownStudio.inspect",
+        "*.vtt": "markdownStudio.inspect",
+        "*.ass": "markdownStudio.inspect",
+        "*.ssa": "markdownStudio.inspect",
+        "*.log": "markdownStudio.inspect",
+        "*.log.*": "markdownStudio.inspect",
+        "*.jsonl": "markdownStudio.inspect",
+        "*.ndjson": "markdownStudio.inspect",
+        "*.graphql": "markdownStudio.inspect",
+        "*.graphqls": "markdownStudio.inspect",
+        "*.gql": "markdownStudio.inspect",
+        "*.gqls": "markdownStudio.inspect",
+        "*.sql": "markdownStudio.inspect",
+        "*.psql": "markdownStudio.inspect",
+        "*.pgsql": "markdownStudio.inspect",
+        "*.ddl": "markdownStudio.inspect",
+        "*.dml": "markdownStudio.inspect",
+        "*.mysql": "markdownStudio.inspect",
+        "*.har": "markdownStudio.inspect",
+        "*.netlog": "markdownStudio.inspect",
+        "crontab": "markdownStudio.inspect",
+        "*.crontab": "markdownStudio.inspect",
+        "*.cron": "markdownStudio.inspect",
+        "**/cron.d/*": "markdownStudio.inspect",
+        "*.timer": "markdownStudio.inspect",
+        "*.mmd": "markdownStudio.inspect",
+        "*.mermaid": "markdownStudio.inspect",
+        "*.puml": "markdownStudio.inspect",
+        "*.plantuml": "markdownStudio.inspect",
+        "*.iuml": "markdownStudio.inspect",
+        "*.uml": "markdownStudio.inspect",
+        "*.dot": "markdownStudio.inspect",
+        "*.gv": "markdownStudio.inspect",
+        "*.jsonc": "markdownStudio.data",
+        "*.json5": "markdownStudio.data",
+        "*.geojson": "markdownStudio.data",
+        "*.webmanifest": "markdownStudio.data",
+        "*.xml": "markdownStudio.data",
+        "*.xsd": "markdownStudio.data",
+        "*.xsl": "markdownStudio.data",
+        "*.xslt": "markdownStudio.data",
+        "*.svg": "markdownStudio.data",
+        "*.rss": "markdownStudio.data",
+        "*.atom": "markdownStudio.data",
+        "*.yaml": "markdownStudio.inspectSpec",
+        "*.yml": "markdownStudio.inspectSpec",
+        "*.toml": "markdownStudio.data",
+        "Cargo.lock": "markdownStudio.data",
+        "uv.lock": "markdownStudio.data",
+        "*.ini": "markdownStudio.data",
+        "*.cfg": "markdownStudio.data",
+        "*.conf": "markdownStudio.data",
+        "*.properties": "markdownStudio.data",
+        ".editorconfig": "markdownStudio.data",
+        ".npmrc": "markdownStudio.data",
+        "*.env": "markdownStudio.data",
+        ".env.*": "markdownStudio.data"
+      }
+    }
+  },
+  "devDependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-sql": "6.10.0",
+    "@codemirror/lang-xml": "6.1.0",
+    "@codemirror/lang-yaml": "6.1.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/legacy-modes": "6.5.5",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@lezer/highlight": "1.2.5",
+    "@lezer/markdown": "1.8.3",
+    "@lezer/yaml": "1.0.4",
+    "@streamparser/json": "0.0.26",
+    "@xmldom/xmldom": "0.9.12",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.3",
+    "graphql": "16.15.0",
+    "json5": "2.2.3",
+    "jsonc-parser": "3.3.1",
+    "marked": "18.4.0",
+    "prosemirror-commands": "1.7.2",
+    "prosemirror-history": "1.5.3",
+    "prosemirror-inputrules": "1.7.0",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.25.13",
+    "prosemirror-schema-list": "1.6.1",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-tables": "1.8.5",
+    "prosemirror-view": "1.44.1",
+    "toml-eslint-parser": "1.0.3"
+  },
+  "dependencies": {
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

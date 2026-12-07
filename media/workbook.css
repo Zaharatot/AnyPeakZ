@@ -1,0 +1,86 @@
+.workbook {
+    --sheet-row: 26px;
+    --sheet-column: 128px;
+    --sheet-head: 29px;
+    --sheet-index: 48px;
+}
+
+.sheet-toolbar {
+    gap: 7px;
+    overflow: visible;
+}
+.cell-address {
+    min-width: 62px;
+    padding: 4px 7px;
+    text-align: center;
+    color: var(--h2);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font: 12px var(--mono);
+}
+.sheet-toolbar label { color: var(--muted); font: italic 15px Georgia, serif; }
+.workbook[data-sheet-mode="source"] .sheet-toolbar > * { display: none; }
+#cell-value {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    padding: 4px 7px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--foreground);
+    background: var(--background);
+    font: 12px/1.35 var(--mono);
+}
+#cell-value:focus, .sheet-edit:focus { outline: 1px solid var(--accent); }
+.sheet-viewport { flex: 1; min-width: 0; min-height: 0; overflow: auto; outline: none; }
+.sheet-surface { position: relative; }
+.sheet-cells, .sheet-headers { position: absolute; inset: 0; pointer-events: none; }
+.sheet-row, .sheet-cell, .sheet-header, .sheet-edit { position: absolute; }
+.sheet-row { height: var(--sheet-row); width: 100%; }
+.sheet-cell {
+    width: var(--sheet-column);
+    height: var(--sheet-row);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    color: var(--foreground);
+    background: var(--background);
+    padding: 4px 8px;
+    font: max(12px, var(--vscode-editor-font-size, 13px))/17px var(--mono);
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: auto;
+}
+.sheet-cell[aria-selected="true"] { z-index: 1; outline: 1px solid var(--accent); outline-offset: -1px; background: var(--active); }
+.sheet-cell .hex-picker { vertical-align: middle; }
+.sheet-cell .hex-picker:disabled { opacity: 1; cursor: default; }
+.sheet-header {
+    z-index: 4;
+    display: grid;
+    align-items: center;
+    color: var(--muted);
+    background: var(--panel);
+    border-inline-end: 1px solid var(--border);
+    border-block-end: 1px solid var(--border);
+    font: 11px var(--mono);
+}
+.sheet-column-header { width: var(--sheet-column); height: var(--sheet-head); text-align: center; }
+.sheet-column-header .column-control { pointer-events: auto; }
+.sheet-row-header { width: var(--sheet-index); height: var(--sheet-row); text-align: right; padding-inline-end: 10px; }
+.sheet-corner { width: var(--sheet-index); height: var(--sheet-head); z-index: 5; }
+.sheet-header.active { color: var(--foreground); background: var(--raised); }
+.sheet-edit {
+    z-index: 3;
+    min-width: var(--sheet-column);
+    height: var(--sheet-row);
+    resize: none;
+    padding: 4px 7px;
+    border: 1px solid var(--accent);
+    font: max(12px, var(--vscode-editor-font-size, 13px))/17px var(--mono);
+    color: var(--foreground);
+    background: var(--background);
+}
+.sheet-tabs { display: flex; flex: none; overflow-x: auto; gap: 4px; padding: 4px 8px; border-top: 1px solid var(--border); background: var(--panel); }
+.sheet-tabs button { padding-inline: 11px; }
+.sheet-tabs [aria-selected="true"] { color: var(--h1); background: var(--active); border-color: var(--border); }
