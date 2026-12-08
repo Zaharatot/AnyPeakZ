@@ -6,7 +6,7 @@
 
 AnyPeakZ opens files in VS Code and lets you switch between **text**, **visual**, and **interactive graph** views, depending on the format.
 
-![AnyPeakZ walkthrough showing text, visual, and graph views in VS Code](docs/media/anypeakz-tour.webp)
+![AnyPeakZ walkthrough showing text, visual, and graph views in VS Code](https://raw.githubusercontent.com/Zaharatot/AnyPeakZ/refs/heads/master/docs/media/anypeakz-tour.webp)
 
 ### Highlights
 

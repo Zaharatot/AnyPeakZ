@@ -27,6 +27,7 @@
     "package.nls.json",
     "package.nls.ru.json",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
     "src/extension.cjs",
     "src/image-assets.cjs",
