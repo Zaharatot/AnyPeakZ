@@ -1,4 +1,4 @@
-import { Fragment, Slice } from 'prosemirror-model';
+import { DOMSerializer, Fragment, Slice } from 'prosemirror-model';
 import { EditorState, Plugin, PluginKey, Selection, TextSelection } from 'prosemirror-state';
 import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
 import { baseKeymap, chainCommands, exitCode, lift, setBlockType, splitBlockAs, toggleMark, wrapIn } from 'prosemirror-commands';
@@ -13,7 +13,7 @@ import { tableEdges } from './table-controls.js';
 import { t } from './ui.js';
 import { codeHighlight, codeLanguage, languagePicker } from './code-languages.js';
 import { highlightTree } from '@lezer/highlight';
-import { visualLocations, visualRuler } from './visual-lines.js';
+import { visualLineBox, visualLocations, visualRuler } from './visual-lines.js';
 import { colorPicker, hexColors } from './colors.js';
 import { searchPattern } from './search-text.js';
 import { sortTableRows } from './column-controls.js';
@@ -414,7 +414,7 @@ class EditableTable extends TableView {
             view.focus();
         };
         this.edges = tableEdges(this.dom, this.table, index => apply(addRow, 'row', index), index => apply(addColumn, 'column', index),
-            undefined, undefined, {
+            {
                 sort(column, direction) {
                     const pos = getPos();
                     const table = typeof pos === 'number' && view.state.doc.nodeAt(pos);
@@ -473,7 +473,7 @@ class CodeBlockView {
     ignoreMutation(record) { return record.type !== 'selection' && !this.contentDOM.contains(record.target); }
 }
 
-export function createVisual(parent, initial, changed, openLink, lines) {
+export function createVisual(parent, initial, changed, openLink, lines, previewImage) {
     let baseline = parseMarkdown(initial);
     let current = initial;
     let positions = visualLocations(markdownLayout(baseline.doc, baseline));
@@ -481,6 +481,7 @@ export function createVisual(parent, initial, changed, openLink, lines) {
     shell.className = 'visual-shell';
     parent.append(shell);
     const createState = doc => EditorState.create({ doc, plugins: plugins() });
+    const pendingPreviews = new Map();
     const view = new EditorView(shell, {
         state: createState(baseline.doc),
         attributes: { role: 'textbox', 'aria-label': t.visualText, 'aria-multiline': 'true' },
@@ -492,7 +493,18 @@ export function createVisual(parent, initial, changed, openLink, lines) {
                     return record.type === 'attributes' && record.attributeName === 'hidden';
                 } };
             },
-            code_block: (node, editor, getPos) => new CodeBlockView(node, editor, getPos)
+            code_block: (node, editor, getPos) => new CodeBlockView(node, editor, getPos),
+            image(node) {
+                const { dom } = DOMSerializer.renderSpec(document, nodes.image.spec.toDOM(node));
+                const path = node.attrs.src;
+                const loadPreview = () => {
+                    if (!pendingPreviews.has(path)) pendingPreviews.set(path, previewImage(path).finally(() => pendingPreviews.delete(path)));
+                    void pendingPreviews.get(path).then(source => { if (source && dom.isConnected) dom.src = source; });
+                };
+                if (!dom.hasAttribute('src')) loadPreview();
+                else if (!/^(?:https?:|data:)/i.test(path)) dom.addEventListener('error', loadPreview, { once: true });
+                return { dom };
+            }
         },
         clipboardTextParser(text, context) {
             const { doc } = parseMarkdown(text);
@@ -540,6 +552,8 @@ export function createVisual(parent, initial, changed, openLink, lines) {
             const mark = marks.link.create({ href: value });
             const transaction = empty ? state.tr.insert(from, schema.text(value, [mark])) : state.tr.addMark(from, to, mark);
             view.dispatch(transaction);
+        } else if (name === 'image') {
+            view.dispatch(state.tr.replaceSelectionWith(nodes.image.create(value), false).scrollIntoView());
         } else {
             const action = name === 'heading' ? headingCommand.bind(null, value)
                 : formats[name] ? toggleMark(formats[name]) : blockCommands[name];
@@ -549,7 +563,28 @@ export function createVisual(parent, initial, changed, openLink, lines) {
     };
     return {
         command, focus: () => view.focus(), refreshLines: ruler.refresh,
-        reveal(hit, query) {
+        scrollAnchor() {
+            if (!parent.scrollTop) return { line: 1, fraction: 0, top: true };
+            const top = parent.getBoundingClientRect().top + parent.clientTop;
+            let anchor = { line: 1, fraction: 0 };
+            for (const location of positions) {
+                const box = visualLineBox(view, location);
+                if (!box.height) continue;
+                if (box.top > top) return { line: location.line, fraction: 0 };
+                anchor = { line: location.line, fraction: Math.min(1, (top - box.top) / box.height) };
+                if (box.bottom > top) break;
+            }
+            return anchor;
+        },
+        restoreScroll(anchor) {
+            if (anchor.top) { parent.scrollTop = 0; return; }
+            const location = positions.find(item => item.line >= anchor.line) ?? positions.at(-1);
+            if (!location) return;
+            view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(location.from ?? location.at))));
+            const box = visualLineBox(view, location);
+            parent.scrollTop += box.top - parent.getBoundingClientRect().top - parent.clientTop + box.height * anchor.fraction;
+        },
+        reveal(hit, query, scroll = true) {
             if (!hit) { view.dispatch(view.state.tr.setMeta(revealedHit, false)); return; }
             const location = positions.find(position => position.line === hit.line);
             if (!location) { view.dispatch(view.state.tr.setMeta(revealedHit, false)); return; }
@@ -571,8 +606,10 @@ export function createVisual(parent, initial, changed, openLink, lines) {
             const decoration = match ? { from: characters[match.index], to: characters[match.index + match[0].length - 1] + 1 }
                 : block ? { from: location.at, to: location.at + block.nodeSize, block: true } : false;
             view.dispatch(view.state.tr.setMeta(revealedHit, decoration));
-            const element = view.nodeDOM(location.at) || view.domAtPos(start).node;
-            (element.nodeType === 1 ? element : element.parentElement)?.scrollIntoView({ block: 'center' });
+            if (scroll) {
+                const element = view.nodeDOM(location.at) || view.domAtPos(start).node;
+                (element.nodeType === 1 ? element : element.parentElement)?.scrollIntoView({ block: 'center' });
+            }
         },
         destroy() { ruler.destroy(); view.destroy(); },
         replace(value) {

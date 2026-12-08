@@ -2,9 +2,10 @@
   "name": "anypeakz",
   "displayName": "AnyPeakZ",
   "description": "%extension.description%",
-  "version": "1.6.0",
+  "version": "1.6.2",
   "publisher": "zaharatot",
   "license": "MIT",
+  "icon": "media/icon.png",
   "type": "module",
   "engines": {
     "vscode": "^1.90.0"
@@ -28,6 +29,7 @@
     "README.md",
     "LICENSE",
     "src/extension.cjs",
+    "src/image-assets.cjs",
     "src/text-sync.cjs",
     "src/locale.cjs",
     "src/workbook-extension.cjs",
@@ -38,6 +40,7 @@
     "media/workbook.css",
     "media/data.html",
     "media/data.css",
+    "media/icon.png",
     "media/inspect.html",
     "media/inspect.css",
     "dist/editor.js",

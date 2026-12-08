@@ -85,6 +85,12 @@ export function visualLocations(layout) {
     return layout.sections.flatMap(locations);
 }
 
+export function visualLineBox(view, { at, coordinate }, dom = !coordinate && view.nodeDOM(at)) {
+    if (dom instanceof HTMLElement) return dom.getBoundingClientRect();
+    const rect = view.coordsAtPos(at, 1);
+    return { top: rect.top, bottom: rect.bottom, height: rect.bottom - rect.top };
+}
+
 export function visualRuler(shell, view, readLocations, lines) {
     const layer = document.createElement('div');
     layer.className = 'visual-lines';
@@ -106,7 +112,7 @@ export function visualRuler(shell, view, readLocations, lines) {
                 if (seen.has(line)) continue;
                 seen.add(line);
                 const dom = !coordinate && view.nodeDOM(at);
-                const box = dom instanceof HTMLElement ? dom.getBoundingClientRect() : view.coordsAtPos(at, 1);
+                const box = visualLineBox(view, { at, coordinate }, dom);
                 if (!box || box.bottom <= box.top) continue;
                 const height = Math.min(24, box.bottom - box.top);
                 const y = box.top - top + (dom?.nodeName === 'TR' ? box.height : height) / 2;

@@ -4,7 +4,21 @@
 
 ## English
 
-**A VS Code editor for Markdown, spreadsheets and structured data, with dedicated views for APIs, logs and diagrams.**
+AnyPeakZ opens files in VS Code and lets you switch between **text**, **visual**, and **interactive graph** views, depending on the format.
+
+![AnyPeakZ walkthrough showing text, visual, and graph views in VS Code](docs/media/anypeakz-tour.webp)
+
+### Highlights
+
+- **Visual Markdown editor.** Format text and task lists, insert images by URL or file path, and edit tables in a grid or as Markdown source. Navigate with a collapsible heading outline and click a line number to mark it.
+- **Spreadsheets with formulas.** Edit delimited files, Excel workbooks, and OpenDocument sheets in a grid. Use basic functions such as `SUM` and `IF` and reference other sheets in a workbook. Enter `=A1:C1+A2:C2` in an empty row to fill three cells with formulas. Save `.xls` and `.xlsb` files as `.xlsx` or `.xlsm` to preserve formulas.
+- **Graphs for JSON, XML, and OpenAPI.** Add, remove, and edit entries in structured data trees and graphs. JSON-family and XML source views offer **Beautify** and **Minify**. OpenAPI graphs show links between API operations and schemas.
+- **SQL relationship graphs.** See how tables and views defined in SQL scripts relate to one another.
+- **Mermaid and UML previews.** View supported Mermaid, PlantUML, and Graphviz diagrams with zoom, panning, and draggable nodes.
+- **Subtitle timing.** Adjust a cue's start or end and automatically shift the following cues by the same amount.
+- **Visual cron editor.** Add and edit cron jobs and systemd timers with syntax hints and schedule examples.
+- **Search, filters, and color swatches.** Find matches in the left panel and sort or filter table columns. Click a HEX swatch to change the color in Markdown, structured data, or spreadsheets.
+- **Incremental loading for large files.** Browse long logs and API specifications as they load in chunks. Use **Edit Source** to open the full text for editing.
 
 ### Supported formats
 
@@ -31,21 +45,25 @@
 
 AnyPeakZ recognizes OpenAPI and Swagger by content in JSON and YAML, including files named `*openapi*.json`, `*openapi*.yaml`, `*openapi*.yml`, `*swagger*.json`, `*swagger*.yaml` and `*swagger*.yml`. The API view shows parameters, request bodies, responses, examples and security definitions.
 
-### Working with files
-
-- **Markdown** supports task lists, code highlighting, editable tables, a collapsible heading outline and line markers. Tables stay editable in both views.
-- **Spreadsheets** support cross-sheet references and basic functions such as `SUM` and `IF`. Save `.xls` and `.xlsb` workbooks containing formulas as `.xlsx` or `.xlsm` to preserve the formulas.
-- **Data trees and graphs** let you add, remove and edit entries. Graph views support zooming, panning and moving blocks. JSON-family and XML source views offer **Beautify** and **Minify**.
-- **Technical files** include timed subtitle edits with automatic cue shifting and a schedule editor for cron and systemd timers. Large local files such as logs and API specs load in chunks. The **Edit Source** action opens the full text for editing.
-- **Search** puts document matches in the left panel. The table views offer column sorting and filtering. In Markdown, structured data and spreadsheets, click a HEX color swatch to change the value.
-
 AnyPeakZ registers its editors for the listed formats. If VS Code already uses another editor for a file type, choose **Reopen Editor With… → Configure Default Editor…** to change the association. The interface follows the Russian locale of VS Code and uses English for other locales.
 
 AnyPeakZ is licensed under MIT. Third-party notices are included in the extension.
 
 ## Русский
 
-**Редактор Markdown, таблиц и структурированных данных для VS Code с отдельными режимами для API, логов и диаграмм.**
+AnyPeakZ открывает файлы в VS Code. В зависимости от формата можно переключаться между **текстовым**, **визуальным** и **графовым** режимами.
+
+### Основные возможности
+
+- **Визуальный редактор Markdown.** Форматируйте текст и списки задач, вставляйте изображения по URL или пути к файлу, редактируйте таблицы в сетке или прямо в исходнике. Переходите по заголовкам в сворачиваемой структуре и нажимайте на номера строк, чтобы отмечать их.
+- **Электронные таблицы с формулами.** Редактируйте файлы с разделителями, книги Excel и таблицы OpenDocument. Используйте базовые функции вроде `SUM` и `IF` и ссылки на другие листы книги. Формула `=A1:C1+A2:C2` заполнит три ячейки формулами для сложения столбцов двух строк. Чтобы сохранить формулы из `.xls` и `.xlsb`, выберите формат `.xlsx` или `.xlsm`.
+- **Графы JSON, XML и OpenAPI.** Добавляйте, удаляйте и редактируйте элементы в деревьях и графах структурированных данных. В исходнике JSON, родственных ему форматов и XML доступны **Beautify** и **Minify**. Граф OpenAPI показывает связи между операциями и схемами API.
+- **Графы связей из SQL.** Смотрите, как связаны таблицы и представления, описанные в SQL-скриптах.
+- **Просмотр Mermaid и UML.** Открывайте поддерживаемые диаграммы Mermaid, PlantUML и Graphviz, меняйте масштаб и перетаскивайте узлы.
+- **Сдвиг таймингов субтитров.** Измените начало или конец реплики, и следующие реплики автоматически сдвинутся на ту же величину.
+- **Визуальный редактор cron.** Добавляйте и редактируйте задания cron и таймеры systemd с подсказками по синтаксису и примерами расписаний.
+- **Поиск, фильтры и выбор цвета.** Совпадения видны в левой панели, а таблицы можно сортировать и фильтровать по столбцам. Нажмите на образец HEX-цвета, чтобы поменять его в Markdown, структурированных данных или электронной таблице.
+- **Подгрузка больших файлов.** Длинные логи и спецификации API загружаются порциями по мере просмотра. Кнопка **Редактировать исходник** открывает полный текст для правок.
 
 ### Поддерживаемые форматы
 
@@ -71,14 +89,6 @@ AnyPeakZ is licensed under MIT. Third-party notices are included in the extensio
 | Описания диаграмм | `.mmd`, `.mermaid`, `.puml`, `.plantuml`, `.iuml`, `.uml`, `.dot`, `.gv` | Интерактивный граф для распространённых конструкций Mermaid, PlantUML и Graphviz DOT, исходник с подсветкой |
 
 AnyPeakZ распознаёт OpenAPI и Swagger по содержимому JSON и YAML, в том числе в файлах `*openapi*.json`, `*openapi*.yaml`, `*openapi*.yml`, `*swagger*.json`, `*swagger*.yaml` и `*swagger*.yml`. Карточки операций показывают параметры, тела запросов, ответы, примеры и способы авторизации.
-
-### Работа с файлами
-
-- **Markdown** поддерживает списки задач, подсветку кода, редактируемые таблицы, сворачиваемую структуру заголовков и отметки строк. Таблицы можно править в обоих режимах.
-- **Электронные таблицы** поддерживают ссылки между листами и базовые функции вроде `SUM` и `IF`. Книги `.xls` и `.xlsb` с формулами сохраняйте как `.xlsx` или `.xlsm`, чтобы сохранить формулы.
-- **Дерево и граф данных** позволяют добавлять, удалять и редактировать элементы. В графах можно менять масштаб, перетаскивать полотно и двигать блоки. В исходнике JSON и родственных форматов, а также XML доступны **Beautify** и **Minify**.
-- **Технические файлы** можно просматривать и редактировать в исходнике. В таблице субтитров можно менять тайминги с автоматическим сдвигом реплик. В таблице расписаний можно править задания cron и таймеры systemd. Большие локальные файлы, например логи и спецификации API, загружаются порциями. Кнопка **Редактировать исходник** открывает полный текст.
-- **Поиск** выводит совпадения в левой панели. В таблицах есть сортировка и фильтры по столбцам. В Markdown, структурированных данных и электронных таблицах HEX-цвет можно поменять по клику на образец.
 
 AnyPeakZ регистрирует редакторы для перечисленных форматов. Если VS Code уже открывает формат в другом редакторе, назначение можно изменить через **Reopen Editor With… → Configure Default Editor…**. Интерфейс работает на русском при русской локали VS Code и на английском при других локалях.
 

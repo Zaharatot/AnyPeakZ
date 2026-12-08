@@ -34,7 +34,7 @@ export function searchPanel(workspace, { find, jump, visibility, clear }) {
     let request = 0;
     let timer;
     let returnFocus;
-    const present = hit => hit ? jump(hit, query.value) : clear?.();
+    const present = (hit, scroll = true) => hit ? jump(hit, query.value, scroll) : clear?.();
 
     function select(index, scroll = true) {
         active = index;
@@ -123,5 +123,5 @@ export function searchPanel(workspace, { find, jump, visibility, clear }) {
             else move(event.shiftKey ? -1 : 1);
         }
     }, true);
-    return { open, close, schedule, update, reselect: () => { if (!pane.hidden) present(hits[active]); }, get visible() { return !pane.hidden; } };
+    return { open, close, schedule, update, reselect: scroll => { if (!pane.hidden) present(hits[active], scroll); }, get visible() { return !pane.hidden; } };
 }

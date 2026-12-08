@@ -55,8 +55,10 @@ function parse(source) {
     const take = () => tokens[position++]?.text ?? '';
     const expect = expected => { if (take() !== expected) unsupported(); };
     function reference(first) {
+        const from = tokens[position - 1].at;
         const sheet = peek() === '!' ? unquoteSheet(first) : undefined;
         if (sheet !== undefined) take();
+        const addressFrom = sheet === undefined ? from : tokens[position]?.at;
         const address = sheet === undefined ? first : take();
         if (address.toUpperCase() === '#REF!') return { kind: 'error', value: '#REF!' };
         const start = coordinates(address);
@@ -75,7 +77,7 @@ function parse(source) {
         const end = coordinates(last);
         if (!end || (start.row === undefined) !== (end.row === undefined) ||
             (start.column === undefined) !== (end.column === undefined)) unsupported();
-        return { kind: 'range', sheet, start, end };
+        return { kind: 'range', sheet, start, end, from, to: tokens[position - 1].at + last.length, addressFrom, address, last };
     }
     function primary() {
         const token = tokens[position];
@@ -174,11 +176,50 @@ const aggregate = new Set(['SUM', 'AVERAGE', 'MIN', 'MAX', 'PRODUCT', 'COUNT', '
 const knownCalls = new Set([...aggregate, 'IF', 'IFERROR', 'ABS', 'ROUND', 'MOD', 'NOT', 'TRUE', 'FALSE']);
 const isReference = node => node.kind === 'reference' || node.kind === 'range';
 
+function rangeOperands(node, ranges = []) {
+    if (node.kind === 'range') ranges.push(node);
+    else if (node.kind === 'binary') {
+        rangeOperands(node.left, ranges);
+        rangeOperands(node.right, ranges);
+    } else if (node.kind === 'sign' || node.kind === 'percent') rangeOperands(node.value, ranges);
+    else if (node.kind === 'call' && knownCalls.has(node.name) && !aggregate.has(node.name)) {
+        for (const arg of node.args) rangeOperands(arg, ranges);
+    }
+    return ranges;
+}
+
+export function expandRowFormula(value, describeRow, columnName, available) {
+    if (!value.startsWith('=')) return null;
+    const source = value.slice(1);
+    let expression;
+    try { expression = parse(source).expression; }
+    catch (error) { if (error instanceof FormulaUnavailable) return null; throw error; }
+    const operands = rangeOperands(expression);
+    if (!operands.length || operands.some(node => node.start.row === undefined || node.start.row !== node.end.row)) return null;
+    const ranges = operands.map(operand => ({ operand, ...describeRow(operand) })).sort((a, b) => b.operand.from - a.operand.from);
+    const width = Math.max(1, ...ranges.map(range => range.width));
+    if (width > available) return { error: 'rowFormulaBounds' };
+    if (ranges.some(range => !range.whole && range.width !== 1 && range.width !== width)) return { error: 'rowFormulaWidth' };
+    return { formulas: Array.from({ length: width }, (_, index) => {
+        let formula = source;
+        for (const { operand, first, whole, width: cells } of ranges) {
+            const { from, to, start, end, addressFrom, address, last } = operand;
+            const token = (start.column ?? 0) <= (end.column ?? 0) ? address : last;
+            const absoluteColumn = /^\$[A-Z]/i.test(token) ? '$' : '';
+            const absoluteRow = /\$\d+$/.test(token) ? '$' : '';
+            const column = first + (!whole && cells === 1 ? 0 : index);
+            const reference = source.slice(from, addressFrom) + absoluteColumn + columnName(column) + absoluteRow + (start.row + 1);
+            formula = formula.slice(0, from) + reference + formula.slice(to);
+        }
+        return '=' + formula;
+    }) };
+}
+
 function evaluate(node, context) {
     context.step();
     switch (node.kind) {
         case 'reference': return context.single(node);
-        case 'range': return fault('#VALUE!');
+        case 'range': return context.element ? context.element(node) : fault('#VALUE!');
         case 'literal': return node.value;
         case 'error': return fault(node.value);
         case 'sign': return (node.op === '-' ? -1 : 1) * numeric(evaluate(node.value, context));
@@ -199,18 +240,20 @@ function reduce(name, args, context) {
     let truth = name === 'AND';
     for (const arg of args) {
         const ref = isReference(arg);
-        const values = ref ? context.values(arg, countErrors) : [evaluate(arg, context)];
+        const expression = ref ? null : context.expressionValues(arg, countErrors);
+        const fromRange = ref || Boolean(expression);
+        const values = ref ? context.values(arg, countErrors) : expression ?? [evaluate(arg, context)];
         for (const value of values) {
             if (value === null) continue;
             if (name === 'COUNTA') { count++; continue; }
             if (isLogical) {
-                if (ref && typeof value === 'string') continue;
+                if (fromRange && typeof value === 'string') continue;
                 const next = logical(value);
                 truth = name === 'AND' ? truth && next : truth || next;
                 count++;
                 continue;
             }
-            if (ref && typeof value !== 'number') continue;
+            if (fromRange && typeof value !== 'number') continue;
             if (name === 'COUNT' && typeof value === 'string' && (!value.trim() || !Number.isFinite(Number(value)))) continue;
             const n = numeric(value);
             count++;
@@ -313,6 +356,39 @@ export class FormulaCalculator {
             return result.value;
         };
         const model = this.model;
+        const context = {
+            step, single(node) { const place = bounds(node); return get(place.target, place.firstRow, place.firstCol); },
+            *values(node, countErrors) {
+                const place = bounds(node);
+                for (const [row, column] of model.rangeCoordinates(place)) yield get(place.target, row, column, countErrors);
+            },
+            expressionValues(node, countErrors) {
+                const operands = rangeOperands(node);
+                if (!operands.length) return null;
+                const places = new Map(operands.map(operand => {
+                    const place = bounds(operand);
+                    return [operand, { ...place, height: place.lastRow - place.firstRow + 1, width: place.lastCol - place.firstCol + 1 }];
+                }));
+                const height = Math.max(...[...places.values()].map(place => place.height));
+                const width = Math.max(...[...places.values()].map(place => place.width));
+                if ([...places.values()].some(place => ![1, height].includes(place.height) || ![1, width].includes(place.width))) fault('#VALUE!');
+                return (function* () {
+                    let row = 0;
+                    let column = 0;
+                    const scoped = { ...context, element(operand) {
+                        const place = places.get(operand);
+                        return get(place.target, place.firstRow + (place.height === 1 ? 0 : row), place.firstCol + (place.width === 1 ? 0 : column));
+                    } };
+                    for (row = 0; row < height; row++) for (column = 0; column < width; column++) {
+                        try { yield evaluate(node, scoped); }
+                        catch (error) {
+                            if (!countErrors || !(error instanceof FormulaFailure) || error.message === '#CYCLE!') throw error;
+                            yield Symbol.for('workbook-error');
+                        }
+                    }
+                })();
+            }
+        };
         let result;
         try {
             let parsed = this.parsed.get(cell.f);
@@ -321,15 +397,7 @@ export class FormulaCalculator {
                 if (this.parsed.size >= 4000) this.parsed.clear();
                 this.parsed.set(cell.f, parsed);
             }
-            const value = evaluate(parsed, {
-                step, single(node) { const place = bounds(node); return get(place.target, place.firstRow, place.firstCol); },
-                *values(node, countErrors) {
-                    const place = bounds(node);
-                    for (const [row, column] of model.rangeCoordinates(place)) {
-                        yield get(place.target, row, column, countErrors);
-                    }
-                }
-            });
+            const value = evaluate(parsed, context);
             result = { value: value ?? 0, affected };
         } catch (error) {
             if (error instanceof FormulaFailure) result = { error: error.message, affected };

@@ -166,6 +166,10 @@ function linkTitle(value) {
     return value ? ` "${value.replace(/["\\]/g, '\\$&')}"` : '';
 }
 
+export function markdownImage({ src, alt = '', title }) {
+    return `![${escapeText(alt)}](${destination(src)}${linkTitle(title)})`;
+}
+
 function longestRun(value, marker) {
     return Math.max(0, ...Array.from(value.matchAll(new RegExp(`${marker}+`, 'g')), match => match[0].length));
 }
@@ -204,7 +208,7 @@ function writeInline(parent, inTable = false) {
             }
             if (child.isText) output += escapeText(child.text);
             else if (child.type === nodes.raw_inline) output += child.attrs.source;
-            else if (child.type === nodes.image) output += `![${escapeText(child.attrs.alt)}](${destination(child.attrs.src)}${linkTitle(child.attrs.title)})`;
+            else if (child.type === nodes.image) output += markdownImage(child.attrs);
             else if (child.type === nodes.break) output += inTable ? '<br>' : '  \n';
             else if (child.type === nodes.soft_break) output += inTable ? ' ' : '\n';
             from += 1;

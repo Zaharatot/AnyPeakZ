@@ -19,7 +19,7 @@ const outlineToggle = document.getElementById('outline-toggle');
 const outlineResize = document.getElementById('outline-resize');
 const search = searchPanel(document.querySelector('.workspace'), {
     find: query => textHits(current, query),
-    jump: (hit, query) => editor?.reveal(hit, query),
+    jump: (hit, query, scroll) => editor?.reveal(hit, query, scroll),
     clear: () => editor?.reveal(null),
     visibility() { presentSidebar(); if (!outline.hidden && editor) refresh(true); }
 });
@@ -29,6 +29,16 @@ const useFile = document.getElementById('use-file');
 const dialog = document.getElementById('link-dialog');
 dismissDialogOnBackdrop(dialog);
 const url = document.getElementById('link-url');
+const imageDialog = document.getElementById('image-dialog');
+dismissDialogOnBackdrop(imageDialog);
+const imageForm = imageDialog.querySelector('form');
+const imagePath = document.getElementById('image-path');
+const imageAlt = document.getElementById('image-alt');
+const imageError = document.getElementById('image-error');
+const imageApply = imageForm.querySelector('button[value=apply]');
+const imageRequests = new Map();
+let imageSerial = 0;
+let imageSubmission;
 const nonce = document.querySelector('meta[name=editor-nonce]').content;
 const modeButtons = [...document.querySelectorAll('[data-mode]')];
 const actionButtons = [...document.querySelectorAll('[data-action]')];
@@ -75,7 +85,9 @@ function showNotice(text = '', choice = '') {
 
 function refresh(documentChanged = false) {
     heading.select(editor.heading());
-    for (const button of actionButtons) button.setAttribute('aria-pressed', String(editor.active(button.dataset.action)));
+    for (const button of actionButtons) {
+        if (button.dataset.action !== 'image') button.setAttribute('aria-pressed', String(editor.active(button.dataset.action)));
+    }
     if (outline.hidden || (!documentChanged && outlineStamp)) return;
     const headings = editor.headings();
     const stamp = JSON.stringify(headings);
@@ -139,17 +151,20 @@ function refresh(documentChanged = false) {
 
 function setMode(next, focus = false) {
     if (editor && mode === next) return;
+    const anchor = editor?.scrollAnchor();
     editor?.destroy();
     container.replaceChildren();
     container.dataset.mode = mode = next;
     editor = mode === 'source' ? createSource(container, current, onEdit, nonce, lines)
-        : createVisual(container, current, onEdit, href => vscode.postMessage({ type: 'open', href }), lines);
+        : createVisual(container, current, onEdit, href => vscode.postMessage({ type: 'open', href }), lines,
+            path => requestImage('preview', path).then(result => result.source));
     for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
     outlineStamp = undefined;
     refresh(true);
+    if (anchor) editor.restoreScroll(anchor);
     if (focus) editor.focus();
     saveState();
-    search.reselect();
+    search.reselect(!anchor);
 }
 
 function onEdit(text, documentChanged) {
@@ -209,7 +224,10 @@ function setCurrent(text) {
 
 let remoteUpdate;
 window.addEventListener('message', ({ data }) => {
-    if (data.type === 'initialize') {
+    if (data.type === 'image-result') {
+        imageRequests.get(data.id)?.(data);
+        imageRequests.delete(data.id);
+    } else if (data.type === 'initialize') {
         server = current = data.text;
         version = data.version;
         configureAssets(data.asset, data.root);
@@ -246,7 +264,7 @@ window.addEventListener('message', ({ data }) => {
             else showNotice();
         }
         flush();
-    } else if (data.type === 'heading' && !dialog.open) {
+    } else if (data.type === 'heading' && !dialog.open && !imageDialog.open) {
         editor?.command('heading', data.level, document.activeElement);
     } else if (data.type === 'saveConflict') {
         saveConflict = true;
@@ -294,6 +312,14 @@ function save() {
     flush();
 }
 
+function requestImage(action, path) {
+    const id = ++imageSerial;
+    return new Promise(resolve => {
+        imageRequests.set(id, resolve);
+        vscode.postMessage({ type: 'image-request', id, action, path });
+    });
+}
+
 function run(name, target = document.activeElement) {
     if (!editor) return;
     if (name === 'link') {
@@ -304,6 +330,15 @@ function run(name, target = document.activeElement) {
         url.focus();
         return;
     }
+    if (name === 'image') {
+        imageForm.reset();
+        imageSubmission = undefined;
+        imageApply.disabled = false;
+        imageError.hidden = true;
+        imageDialog.showModal();
+        imagePath.focus();
+        return;
+    }
     editor.command(name, undefined, target);
 }
 
@@ -311,6 +346,28 @@ dialog.addEventListener('close', () => {
     if (dialog.returnValue === 'apply' && url.value.trim()) editor.command('link', url.value.trim(), linkTarget);
     else if (linkTarget?.isConnected) linkTarget.focus();
     linkTarget = undefined;
+});
+
+imageForm.addEventListener('submit', async event => {
+    if (event.submitter?.value === 'cancel') return;
+    event.preventDefault();
+    if (imageApply.disabled) return;
+    const activeEditor = editor;
+    const alt = imageAlt.value.trim();
+    imageError.hidden = true;
+    imageApply.disabled = true;
+    const submission = imageSubmission = requestImage('reference', imagePath.value);
+    const { source, error } = await submission;
+    if (!imageDialog.open || submission !== imageSubmission || activeEditor !== editor) return;
+    imageApply.disabled = false;
+    if (error) {
+        imageError.textContent = error;
+        imageError.hidden = false;
+        imagePath.focus();
+        return;
+    }
+    imageDialog.close();
+    activeEditor.command('image', { src: source, alt });
 });
 
 for (const button of modeButtons) button.addEventListener('click', () => { if (editor) setMode(button.dataset.mode, true); });
@@ -379,7 +436,7 @@ const shortcuts = {
 };
 
 document.addEventListener('keydown', event => {
-    if (!editor || dialog.open || event.isComposing || event.getModifierState('AltGraph') || !(event.ctrlKey || event.metaKey)) return;
+    if (!editor || dialog.open || imageDialog.open || event.isComposing || event.getModifierState('AltGraph') || !(event.ctrlKey || event.metaKey)) return;
     if (!event.shiftKey && !event.altKey && event.code === 'KeyS') {
         event.preventDefault();
         event.stopPropagation();

@@ -7,8 +7,7 @@ import { markdown } from '@codemirror/lang-markdown';
 import { parser as commonmark, GFM } from '@lezer/markdown';
 import { tags } from '@lezer/highlight';
 import { difference } from './text-sync.cjs';
-import { markdownTable } from './markdown.js';
-import { tableField } from './source-tables.js';
+import { markdownImage, markdownTable } from './markdown.js';
 import { numberChip, t } from './ui.js';
 import { codeHighlight, codeLanguage } from './code-languages.js';
 import { colorWidgets, revealSourceHit, sourceSearchMark } from './source-tools.js';
@@ -30,6 +29,15 @@ function extraHighlights(doc) {
     const ranges = [];
     parser.parse(text).iterate({ enter(node) {
         if (node.name === 'ListMark') ranges.push(Decoration.mark({ class: 'md-list-marker' }).range(node.from, node.to));
+        if (node.name === 'Task' || node.name === 'Paragraph') {
+            const content = text.slice(node.from, node.to);
+            const done = Decoration.mark({ class: 'md-task-done' });
+            const tasks = node.name === 'Task' ? /^\[[xX+]\][ \t]+([\s\S]+)/g : /^(?:[ \t]{0,3}>[ \t]?)*[ \t]{0,3}\[[xX+]\][ \t]+([^\n]+)/gm;
+            for (const match of content.matchAll(tasks)) {
+                const end = node.from + match.index + match[0].length;
+                ranges.push(done.range(end - match[1].length, end));
+            }
+        }
         if (!/^(FencedCode|CodeBlock|InlineCode|Link|Autolink|URL)$/.test(node.name)) return;
         excluded.push({ from: node.from, to: node.to });
         return false;
@@ -272,13 +280,12 @@ function sourceHeading(line, doc) {
 export function createSource(parent, initial, changed, nonce, lines) {
     let replacing = false;
     let frame;
-    const measureGutters = new Map();
     const view = new EditorView({ parent, state: EditorState.create({ doc: initial, extensions: [
         EditorView.cspNonce.of(nonce), EditorView.lineWrapping,
         EditorState.phrases.of(document.documentElement.lang === 'ru' ? russianSearch : {}),
         EditorView.contentAttributes.of({ 'aria-label': t.sourceText, spellcheck: 'false' }),
         lineNumbers({ domEventHandlers: { mousedown(editor, block, event) {
-            if (event.button !== 0 || !event.target.textContent.trim() || event.target.closest('.table-gutter')) return false;
+            if (event.button !== 0 || !event.target.textContent.trim()) return false;
             lines.toggle(editor.state.doc.lineAt(block.from).number);
             return true;
         } } }), lineMarkers(lines), highlightActiveLine(), drawSelection(), history(), search({ top: true }),
@@ -286,67 +293,50 @@ export function createSource(parent, initial, changed, nonce, lines) {
             { key: 'Backspace', run: editor => taskLine(editor, true) || leaveListLine(editor) },
             { key: 'Tab', run: editor => indentList(editor, false) }, { key: 'Shift-Tab', run: editor => indentList(editor, true) }])),
         markdown({ extensions: GFM, codeLanguages: codeLanguage }), syntaxHighlighting(highlighter), syntaxHighlighting(codeHighlight), studioHighlight,
-        colorWidgets, sourceSearchMark, tableField(parser, highlighter, lines, measureGutters),
+        colorWidgets, sourceSearchMark,
         keymap.of([...searchKeymap, ...defaultKeymap, ...historyKeymap]),
         EditorView.updateListener.of(update => {
             if (!replacing && (update.docChanged || update.selectionSet)) changed(update.state.doc.toString(), update.docChanged);
         })
     ] }) });
-    const refreshTableGutters = () => { for (const update of measureGutters.values()) update(); };
-    view.dom.addEventListener('table-row-visibility', refreshTableGutters);
-    const command = (name, value, target) => {
+    const command = (name, value) => {
         const { state } = view;
         const { from, to } = state.selection.main;
         const linkEnding = name === 'link' ? `](<${value.replace(/[<>\s\\]/g, character => encodeURIComponent(character))}>)` : '';
         const pair = wrappers[name] || (name === 'link' ? ['[', linkEnding] : undefined);
-        if (target?.classList.contains('source-cell') && pair) {
-            const change = surround(target.value, target.selectionStart, target.selectionEnd, ...pair);
-            target.setRangeText(change.insert, change.from, change.to);
-            target.setSelectionRange(change.anchor, change.head);
-            target.dispatchEvent(new Event('input'));
-            target.focus();
-            return;
-        }
-        if (target?.classList.contains('source-cell') && name !== 'undo' && name !== 'redo') return;
-        if (pair) {
+        if (name === 'image') {
+            const insert = markdownImage(value);
+            view.dispatch({ changes: { from, to, insert }, selection: { anchor: from + insert.length },
+                scrollIntoView: true, userEvent: 'input' });
+        } else if (pair) {
             const change = surround(state.doc.toString(), from, to, ...pair);
             view.dispatch({ changes: { from: change.from, to: change.to, insert: change.insert },
                 selection: { anchor: change.anchor, head: change.head }, userEvent: 'input' });
         } else if (['heading', 'bullet', 'ordered', 'quote', 'task', 'comment'].includes(name)) lineCommand(view, name, value);
-        else if (name === 'table') {
-            insertBlock(view, markdownTable([[`${t.column} 1`, `${t.column} 2`], ['', '']], [null, null]));
-            requestAnimationFrame(() => {
-                const tables = [...view.dom.querySelectorAll('.source-table')];
-                const table = tables.reverse().find(element => Number(element.dataset.start) < view.state.selection.main.head);
-                table?.querySelector('input')?.focus();
-            });
-        } else if (name === 'divider') insertBlock(view, '---');
+        else if (name === 'table') insertBlock(view, markdownTable([[`${t.column} 1`, `${t.column} 2`], ['', '']], [null, null]));
+        else if (name === 'divider') insertBlock(view, '---');
         else if (name === 'codeBlock') {
             const selected = state.sliceDoc(from, to);
             const fence = '`'.repeat(Math.max(3, ...[...selected.matchAll(/`+/g)].map(match => match[0].length + 1)));
             insertBlock(view, `${fence}\n${selected}\n${fence}`, fence.length + 1);
         } else if (name === 'undo' || name === 'redo') (name === 'undo' ? undo : redo)(view);
-        if (!target?.classList.contains('source-cell')) view.focus();
+        view.focus();
     };
     return {
         command, focus: () => view.focus(),
-        reveal(hit) {
-            view.dom.querySelector('.search-active-cell')?.classList.remove('search-active-cell');
-            revealSourceHit(view, hit);
-            if (!hit) return;
-            requestAnimationFrame(() => {
-                for (const table of view.dom.querySelectorAll('.source-table')) {
-                    const model = table.tableModel;
-                    if (model.spec.from > hit.from || model.spec.to < hit.to) continue;
-                    for (const [row, cells] of model.spec.rows.entries()) {
-                        const column = cells.findIndex(cell => cell && cell.from < hit.to && cell.to > hit.from);
-                        if (column < 0) continue;
-                        const element = model.inputs[row][column].cell;
-                        element.classList.add('search-active-cell');
-                        element.scrollIntoView({ block: 'center', inline: 'nearest' });
-                    }
-                }
-            });
+        reveal(hit, _query, scroll) { revealSourceHit(view, hit, false, scroll); },
+        scrollAnchor() {
+            if (!view.scrollDOM.scrollTop) return { line: 1, fraction: 0, top: true };
+            const y = view.scrollDOM.getBoundingClientRect().top - view.documentTop;
+            const block = view.lineBlockAtHeight(y);
+            return { line: view.state.doc.lineAt(block.from).number, fraction: Math.max(0, Math.min(1, (y - block.top) / (block.height || 1))) };
+        },
+        restoreScroll(anchor) {
+            if (anchor.top) return;
+            const position = view.state.doc.line(Math.min(anchor.line, view.state.doc.lines)).from;
+            view.dispatch({ selection: { anchor: position }, effects: EditorView.scrollIntoView(position, { y: 'start', yMargin: 0 }) });
+            if (anchor.fraction) view.requestMeasure({ read() { return view.lineBlockAt(position).height; },
+                write(height) { view.scrollDOM.scrollTop += height * anchor.fraction; } });
         },
         destroy() { cancelAnimationFrame(frame); view.destroy(); },
         refreshLines() {
@@ -354,8 +344,6 @@ export function createSource(parent, initial, changed, nonce, lines) {
             frame = requestAnimationFrame(() => {
                 frame = undefined;
                 view.dispatch({ effects: refreshMarkers.of(null) });
-                for (const table of view.dom.querySelectorAll('.source-table')) table.tableModel.edges.refresh();
-                refreshTableGutters();
             });
         },
         replace(value) {

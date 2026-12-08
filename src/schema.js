@@ -77,7 +77,7 @@ const nodes = {
     },
     image: {
         inline: true, group: 'inline', draggable: true, attrs: { src: {}, alt: { default: '' }, title: { default: null } },
-        parseDOM: [{ tag: 'img[src]', getAttrs: el => ({ src: el.dataset.src || el.getAttribute('src'), alt: el.alt, title: el.title || null }) }],
+        parseDOM: [{ tag: 'img[src], img[data-src]', getAttrs: el => ({ src: el.dataset.src || el.getAttribute('src'), alt: el.alt, title: el.title || null }) }],
         toDOM: node => ['img', { ...node.attrs, 'data-src': node.attrs.src, src: imageSource(node.attrs.src), loading: 'lazy' }]
     },
     ...tableNodes({ tableGroup: 'block', cellContent: 'paragraph+', cellAttributes: {

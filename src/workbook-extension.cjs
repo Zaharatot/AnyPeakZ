@@ -159,25 +159,20 @@ class WorkbookEditor {
         try {
             const { file } = document;
             const { sheet } = message;
-            const edits = new Map();
-            for (const { row, column, value } of message.edits) {
-                if (!file.contains(sheet, row, column) || typeof value !== 'string') continue;
-                const before = file.value(sheet, row, column);
-                if (before !== value) edits.set(row + ',' + column, { row, column, before, value });
-            }
+            const edits = file.prepareEdits(sheet, message.edits);
             const apply = field => {
                 if (file !== document.file) return;
-                for (const cell of edits.values()) file.set(sheet, cell.row, cell.column, cell[field]);
+                for (const cell of edits) file.set(sheet, cell.row, cell.column, cell[field]);
                 document.revision += 1;
                 document.broadcast();
             };
-            if (edits.size) {
+            if (edits.length) {
                 apply('value');
                 this.edit.fire({ document, label: t.changeCells, undo: () => apply('before'), redo: () => apply('value') });
             }
             void webview.postMessage({ type: 'edited', id: message.id, revision: document.revision });
         } catch (error) {
-            void webview.postMessage({ type: 'edited', id: message.id, error: t.editCellsFailed + ' ' + error.message });
+            void webview.postMessage({ type: 'edited', id: message.id, error: t.editCellsFailed + ' ' + (t[error.code] ?? error.message) });
         }
     }
 

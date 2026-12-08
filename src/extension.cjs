@@ -5,6 +5,7 @@ const { difference, mergeText } = require('./text-sync.cjs');
 const { languageOf, messagesFor } = require('./locale.cjs');
 const { registerWorkbook } = require('./workbook-extension.cjs');
 const { registerInspector } = require('./inspect-extension.cjs');
+const { imageAsset } = require('./image-assets.cjs');
 
 const viewType = 'markdownStudio.editor';
 const dataViewType = 'markdownStudio.data';
@@ -85,6 +86,11 @@ class MarkdownEditor {
                 });
             } else if (message.type === 'save' || message.type === 'resolveSave') {
                 this.enqueue(document, () => this.save(document, panel, message.choice));
+            } else if (this.options.viewType === viewType && message.type === 'image-request' &&
+                Number.isInteger(message.id) && typeof message.path === 'string' && ['reference', 'preview'].includes(message.action)) {
+                const reply = result => webview.postMessage({ type: 'image-result', id: message.id, ...result });
+                void imageAsset(webview, message.action, message.path, folder, workspace?.uri, messages).then(
+                    source => reply({ source }), error => reply({ error: error.message === messages.imageTooLarge ? error.message : messages.imageOpenFailed }));
             } else if (message.type === 'open' && typeof message.href === 'string') {
                 void openLink(document, message.href).catch(() => {
                     void webview.postMessage({ type: 'notice', text: messages.openFailed });

@@ -31,6 +31,7 @@
                     <button type="button" data-action="comment" title="{{t_comment}}">//</button>
                 </div>
                 <button type="button" id="insert-table" data-action="table" title="{{t_table}}"><span class="table-icon" aria-hidden="true"></span></button>
+                <button type="button" id="insert-image" data-action="image" title="{{t_insertImage}}" aria-haspopup="dialog" aria-controls="image-dialog"><span class="image-icon" aria-hidden="true"></span></button>
             </div>
         </div>
         <div class="notice" id="notice" role="alert" hidden><span></span><button type="button" id="keep-local" hidden></button><button type="button" id="use-file" hidden>{{t_useFile}}</button></div>
@@ -45,6 +46,17 @@
         <form method="dialog">
             <label for="link-url">{{t_url}}</label>
             <input id="link-url" type="text" placeholder="{{t_urlHint}}" required>
+            <div class="dialog-actions"><button value="cancel" formnovalidate>{{t_cancel}}</button><button value="apply" class="primary">{{t_apply}}</button></div>
+        </form>
+    </dialog>
+    <dialog id="image-dialog" aria-labelledby="image-dialog-title">
+        <form method="dialog">
+            <h2 id="image-dialog-title">{{t_insertImage}}</h2>
+            <label for="image-path">{{t_imagePath}}</label>
+            <input id="image-path" type="text" placeholder="{{t_imagePathHint}}" spellcheck="false" required>
+            <label for="image-alt">{{t_imageAlt}}</label>
+            <input id="image-alt" type="text">
+            <p id="image-error" role="alert" hidden></p>
             <div class="dialog-actions"><button value="cancel" formnovalidate>{{t_cancel}}</button><button value="apply" class="primary">{{t_apply}}</button></div>
         </form>
     </dialog>

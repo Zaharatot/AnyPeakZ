@@ -1,6 +1,6 @@
 import { StateEffect, StateField } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view';
-import { foldedRanges, unfoldEffect } from '@codemirror/language';
+import { foldedRanges, syntaxTree, unfoldEffect } from '@codemirror/language';
 import { colorPicker, hexColors } from './colors.js';
 import { t } from './ui.js';
 
@@ -18,18 +18,28 @@ class CodeColor extends WidgetType {
 }
 
 function colors(view) {
+    const tree = syntaxTree(view.state);
     return Decoration.set(view.visibleRanges.flatMap(({ from, to }) => {
         const start = view.state.doc.lineAt(from).from;
-        return [...hexColors(view.state.sliceDoc(start, to))].map(match => {
+        const widgets = [];
+        for (const match of hexColors(view.state.sliceDoc(start, to))) {
             const offset = start + match.index;
-            return Decoration.widget({ widget: new CodeColor(match[0], offset), side: -1 }).range(offset);
-        }).filter(range => range.from >= from);
+            if (offset < from) continue;
+            let node = tree.resolve(offset, 1);
+            while (node && node.name !== 'Image') node = node.parent;
+            if (!node) widgets.push(Decoration.widget({ widget: new CodeColor(match[0], offset), side: -1 }).range(offset));
+        }
+        return widgets;
     }), true);
 }
 
 export const colorWidgets = ViewPlugin.fromClass(class {
     constructor(view) { this.decorations = colors(view); }
-    update(update) { if (update.docChanged || update.viewportChanged) this.decorations = colors(update.view); }
+    update(update) {
+        if (update.docChanged || update.viewportChanged || syntaxTree(update.startState) !== syntaxTree(update.state)) {
+            this.decorations = colors(update.view);
+        }
+    }
 }, { decorations: value => value.decorations });
 
 const activeHit = StateEffect.define();
@@ -46,13 +56,13 @@ export const sourceSearchMark = StateField.define({
     provide: field => EditorView.decorations.from(field)
 });
 
-export function revealSourceHit(view, hit, unfold = false) {
+export function revealSourceHit(view, hit, unfold = false, scroll = true) {
     const effects = [activeHit.of(hit)];
     if (hit) {
         const from = Math.min(hit.from, view.state.doc.length);
         const to = Math.min(hit.to, view.state.doc.length);
         if (unfold) foldedRanges(view.state).between(from, to, (start, end) => effects.push(unfoldEffect.of({ from: start, to: end })));
-        effects.push(EditorView.scrollIntoView(from, { y: 'center' }));
+        if (scroll) effects.push(EditorView.scrollIntoView(from, { y: 'center' }));
     }
     view.dispatch({ effects });
 }

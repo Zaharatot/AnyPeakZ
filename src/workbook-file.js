@@ -3,7 +3,7 @@ import { read, set_cptable, utils, write } from 'xlsx';
 import { detectDelimiter, parseDelimited, writeDelimited } from './delimited.js';
 import { patchXlsx } from './xlsx-patch.js';
 import { searchPattern } from './search-text.js';
-import { FormulaCalculator, canonicalFormula, formulaErrors } from './workbook-formulas.js';
+import { FormulaCalculator, canonicalFormula, expandRowFormula, formulaErrors } from './workbook-formulas.js';
 import { columnQuery, orderRows } from './column-query.js';
 
 set_cptable(codepages);
@@ -73,6 +73,8 @@ function displayText(cell) {
 }
 
 const addressOf = (row, column) => utils.encode_cell({ r: row, c: column });
+const coordinateKey = (row, column) => `${row},${column}`;
+const invalidRowFormula = code => { throw Object.assign(new Error(code), { code }); };
 
 export class WorkbookFile {
     changes = new Map();
@@ -154,6 +156,57 @@ export class WorkbookFile {
         const change = this.changes.get(sheet)?.get(`${row},${column}`);
         if (change) return change.value;
         return this.baseText(sheet, row, column);
+    }
+
+    prepareEdits(sheet, inputs) {
+        const explicit = new Map();
+        for (const { row, column, value } of inputs) {
+            if (!this.contains(sheet, row, column) || typeof value !== 'string') continue;
+            const before = this.value(sheet, row, column);
+            if (before !== value) explicit.set(coordinateKey(row, column), { row, column, before, value });
+        }
+        const planned = new Map(explicit);
+        const widths = new Map();
+        const describeRow = ({ sheet: sourceName, start, end }) => {
+            const target = sourceName === undefined ? sheet : this.resolveSheet(sourceName);
+            const row = start.row;
+            const whole = start.column === undefined;
+            const first = whole ? 0 : Math.min(start.column, end.column);
+            const last = whole ? this.columnLimit - 1 : Math.max(start.column, end.column);
+            if (!this.contains(target, row, first) || !this.contains(target, row, last)) invalidRowFormula('rowFormulaReference');
+            if (!whole) return { first, whole, width: last - first + 1 };
+            const key = JSON.stringify([target, row]);
+            if (!widths.has(key)) {
+                let width = 0;
+                for (const [, column] of this.rangeCoordinates({ target, firstRow: row, lastRow: row, firstCol: first, lastCol: last })) {
+                    const edit = target === sheet ? explicit.get(coordinateKey(row, column)) : undefined;
+                    if (edit?.value ?? this.value(target, row, column)) width = Math.max(width, column + 1);
+                }
+                if (target === sheet) for (const edit of explicit.values()) {
+                    if (edit.row === row && edit.value) width = Math.max(width, edit.column + 1);
+                }
+                widths.set(key, width);
+            }
+            return { first, whole, width: widths.get(key) };
+        };
+        for (const [key, { row, column, before, value }] of explicit) {
+            if (!value.startsWith('=') || !value.includes(':')) continue;
+            const result = expandRowFormula(value, describeRow, utils.encode_col, this.columnLimit - column);
+            if (!result) continue;
+            if (result.error) invalidRowFormula(result.error);
+            const [anchor, ...rest] = result.formulas;
+            if (anchor === before) planned.delete(key);
+            else planned.set(key, { row, column, before, value: anchor });
+            for (const [index, formula] of rest.entries()) {
+                const nextColumn = column + index + 1;
+                const nextKey = coordinateKey(row, nextColumn);
+                if (explicit.has(nextKey) || planned.has(nextKey) || this.value(sheet, row, nextColumn) || this.baseCell(sheet, row, nextColumn)?.F) {
+                    invalidRowFormula('rowFormulaOccupied');
+                }
+                planned.set(nextKey, { row, column: nextColumn, before: '', value: formula });
+            }
+        }
+        return [...planned.values()];
     }
 
     set(sheet, row, column, value) {

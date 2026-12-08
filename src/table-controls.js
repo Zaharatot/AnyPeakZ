@@ -1,7 +1,7 @@
 import { t } from './ui.js';
 import { columnButton, filterTableRows } from './column-controls.js';
 
-export function tableEdges(holder, table, onRow, onColumn, rowLines, lines, tableView) {
+export function tableEdges(holder, table, onRow, onColumn, tableView) {
     const edgeLayer = document.createElement('div');
     edgeLayer.className = 'table-edges';
     edgeLayer.contentEditable = 'false';
@@ -31,7 +31,6 @@ export function tableEdges(holder, table, onRow, onColumn, rowLines, lines, tabl
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'table-edge';
-        button.textContent = '+';
         button.title = `${label} ${index + 1}`;
         button.setAttribute('aria-label', button.title);
         button.addEventListener('mousedown', event => event.preventDefault());
@@ -91,10 +90,8 @@ export function tableEdges(holder, table, onRow, onColumn, rowLines, lines, tabl
             const rect = cells[index].getBoundingClientRect();
             setPoint(button, rect.right - 15, rect.top + rect.height / 2);
         });
-        const documentLines = rowLines?.();
         numberLayer.replaceChildren();
         trs.forEach((row, index) => {
-            if (documentLines) row.classList.toggle('marked-table-row', lines.has(documentLines[index]));
             if (!index || row.hidden) return;
             const rect = row.getBoundingClientRect();
             const number = document.createElement('span');
