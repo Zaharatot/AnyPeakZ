@@ -1,5 +1,5 @@
 {
-  "extension.description": "Редактируйте Markdown и таблицы, изучайте JSON и YAML, просматривайте OpenAPI, логи и диаграммы в VS Code.",
+  "extension.description": "Универсальный редактор и просмотрщик Markdown, Excel и CSV, структурированных данных, API, логов, диаграмм и 3D-моделей в VS Code.",
   "editor.spreadsheet": "AnyPeakZ · Таблица",
   "editor.data": "AnyPeakZ · Структурированные данные",
   "command.paragraph": "AnyPeakZ: Абзац",
@@ -12,5 +12,6 @@
   "command.save": "AnyPeakZ: Сохранить",
   "command.search": "AnyPeakZ: Найти в документе",
   "editor.inspect": "AnyPeakZ · Просмотр файлов",
-  "editor.inspectSpec": "AnyPeakZ · JSON / YAML"
+  "editor.inspectSpec": "AnyPeakZ · JSON / YAML",
+  "editor.model": "AnyPeakZ · 3D-предпросмотр"
 }

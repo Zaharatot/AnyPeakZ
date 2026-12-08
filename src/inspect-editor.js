@@ -52,8 +52,6 @@ const rawSource = sourceSession(vscode, rawHost, () => { if (richSource) find.sc
 let richSource = false;
 const eagerSourceLimit = 1024 * 1024;
 
-const names = { api: 'OpenAPI / Swagger', subtitles: t.inspectSubtitles, log: t.inspectLogs, graphql: 'GraphQL', sql: 'SQL',
-    network: 'HAR / NetLog', cron: 'Cron / systemd', diagram: t.inspectDiagram, source: t.dataSource };
 const visual = {
     api: [[], ''],
     network: [[t.line, t.inspectMethod, t.inspectURL, t.inspectStatus, t.inspectDuration, t.inspectSize], '48px 66px minmax(120px, 1fr) 68px 90px 80px'],
@@ -545,7 +543,6 @@ window.addEventListener('message', ({ data }) => {
             revision = data.revision;
             total = data.total;
             if (previous) wantedTop = viewport.scrollTop;
-            get('title').textContent = names[format.kind];
             toolbar();
             const remembered = vscode.getState()?.mode;
             const initial = format.kind === 'source' ? 'source' : ['diagram', 'graphql'].includes(format.kind) ? 'graph' : 'visual';

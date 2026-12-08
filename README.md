@@ -1,12 +1,12 @@
 # AnyPeakZ
 
-[English](#english) · [Русский](#русский)
+[English](#english) · [Русский](#русский) · [GitHub](https://github.com/Zaharatot/AnyPeakZ)
 
 ## English
 
-AnyPeakZ opens files in VS Code and lets you switch between **text**, **visual**, and **interactive graph** views, depending on the format.
+AnyPeakZ is an all-in-one file editor and viewer for VS Code. Work with Markdown, Excel and CSV, structured data, APIs, logs, diagrams, and 3D models in one extension. Depending on the format, switch between **text**, **visual**, **interactive graph**, and **3D preview** views.
 
-![AnyPeakZ walkthrough showing text, visual, and graph views in VS Code](https://raw.githubusercontent.com/Zaharatot/AnyPeakZ/refs/heads/master/docs/media/anypeakz-tour.webp)
+![AnyPeakZ walkthrough showing text, visual, graph, and 3D views in VS Code](https://raw.githubusercontent.com/Zaharatot/AnyPeakZ/refs/heads/master/docs/media/anypeakz-tour.webp)
 
 ### Highlights
 
@@ -15,10 +15,12 @@ AnyPeakZ opens files in VS Code and lets you switch between **text**, **visual**
 - **Graphs for JSON, XML, and OpenAPI.** Add, remove, and edit entries in structured data trees and graphs. JSON-family and XML source views offer **Beautify** and **Minify**. OpenAPI graphs show links between API operations and schemas.
 - **SQL relationship graphs.** See how tables and views defined in SQL scripts relate to one another.
 - **Mermaid and UML previews.** View supported Mermaid, PlantUML, and Graphviz diagrams with zoom, panning, and draggable nodes.
+- **Interactive 3D preview.** Orbit and inspect models and point clouds, pick objects from the scene outline, switch to wireframe, and play embedded animations.
 - **Subtitle timing.** Adjust a cue's start or end and automatically shift the following cues by the same amount.
 - **Visual cron editor.** Add and edit cron jobs and systemd timers with syntax hints and schedule examples.
 - **Search, filters, and color swatches.** Find matches in the left panel and sort or filter table columns. Click a HEX swatch to change the color in Markdown, structured data, or spreadsheets.
 - **Incremental loading for large files.** Browse long logs and API specifications as they load in chunks. Use **Edit Source** to open the full text for editing.
+- **Adaptive themes.** The interface automatically follows your active VS Code color theme.
 
 ### Supported formats
 
@@ -42,6 +44,7 @@ AnyPeakZ opens files in VS Code and lets you switch between **text**, **visual**
 | Network captures | `.har`, `.har.json`, `.netlog`, `.netlog.json` | HAR request table or Chrome NetLog event table, plus highlighted source |
 | Scheduling | `crontab`, `.crontab`, `.cron`, `**/cron.d/*`, `.timer` | Editable cron or systemd timer table and highlighted source |
 | Diagram definitions | `.mmd`, `.mermaid`, `.puml`, `.plantuml`, `.iuml`, `.uml`, `.dot`, `.gv` | Interactive graph for common Mermaid, PlantUML and Graphviz DOT constructs, plus highlighted source |
+| 3D models and point clouds | `.glb`, `.gltf`, `.obj`, `.stl`, `.ply`, `.fbx`, `.3mf`, `.drc`, `.usd`, `.usda`, `.usdc`, `.usdz` | Interactive 3D preview with an object outline, wireframe, and animation playback when available |
 
 AnyPeakZ recognizes OpenAPI and Swagger by content in JSON and YAML, including files named `*openapi*.json`, `*openapi*.yaml`, `*openapi*.yml`, `*swagger*.json`, `*swagger*.yaml` and `*swagger*.yml`. The API view shows parameters, request bodies, responses, examples and security definitions.
 
@@ -51,7 +54,7 @@ AnyPeakZ is licensed under MIT. Third-party notices are included in the extensio
 
 ## Русский
 
-AnyPeakZ открывает файлы в VS Code. В зависимости от формата можно переключаться между **текстовым**, **визуальным** и **графовым** режимами.
+AnyPeakZ — универсальный редактор и просмотрщик файлов для VS Code. Одно расширение для Markdown, Excel и CSV, структурированных данных, API, логов, диаграмм и 3D-моделей. В зависимости от формата доступны **текстовый**, **визуальный** и **графовый** режимы, а также **интерактивный 3D-предпросмотр**.
 
 ### Основные возможности
 
@@ -60,10 +63,12 @@ AnyPeakZ открывает файлы в VS Code. В зависимости о�
 - **Графы JSON, XML и OpenAPI.** Добавляйте, удаляйте и редактируйте элементы в деревьях и графах структурированных данных. В исходнике JSON, родственных ему форматов и XML доступны **Beautify** и **Minify**. Граф OpenAPI показывает связи между операциями и схемами API.
 - **Графы связей из SQL.** Смотрите, как связаны таблицы и представления, описанные в SQL-скриптах.
 - **Просмотр Mermaid и UML.** Открывайте поддерживаемые диаграммы Mermaid, PlantUML и Graphviz, меняйте масштаб и перетаскивайте узлы.
+- **Интерактивный 3D-предпросмотр.** Вращайте модели и облака точек, выбирайте объекты в дереве сцены, включайте каркас и воспроизводите встроенные анимации.
 - **Сдвиг таймингов субтитров.** Измените начало или конец реплики, и следующие реплики автоматически сдвинутся на ту же величину.
 - **Визуальный редактор cron.** Добавляйте и редактируйте задания cron и таймеры systemd с подсказками по синтаксису и примерами расписаний.
 - **Поиск, фильтры и выбор цвета.** Совпадения видны в левой панели, а таблицы можно сортировать и фильтровать по столбцам. Нажмите на образец HEX-цвета, чтобы поменять его в Markdown, структурированных данных или электронной таблице.
 - **Подгрузка больших файлов.** Длинные логи и спецификации API загружаются порциями по мере просмотра. Кнопка **Редактировать исходник** открывает полный текст для правок.
+- **Адаптивные темы.** Интерфейс автоматически подстраивается под активную цветовую тему VS Code.
 
 ### Поддерживаемые форматы
 
@@ -87,6 +92,7 @@ AnyPeakZ открывает файлы в VS Code. В зависимости о�
 | Сетевые трассировки | `.har`, `.har.json`, `.netlog`, `.netlog.json` | Таблица запросов HAR или событий Chrome NetLog, исходник с подсветкой |
 | Расписания | `crontab`, `.crontab`, `.cron`, `**/cron.d/*`, `.timer` | Редактируемая таблица cron или таймеров systemd, исходник с подсветкой |
 | Описания диаграмм | `.mmd`, `.mermaid`, `.puml`, `.plantuml`, `.iuml`, `.uml`, `.dot`, `.gv` | Интерактивный граф для распространённых конструкций Mermaid, PlantUML и Graphviz DOT, исходник с подсветкой |
+| 3D-модели и облака точек | `.glb`, `.gltf`, `.obj`, `.stl`, `.ply`, `.fbx`, `.3mf`, `.drc`, `.usd`, `.usda`, `.usdc`, `.usdz` | Интерактивный 3D-предпросмотр с деревом объектов, каркасом и воспроизведением анимаций при их наличии |
 
 AnyPeakZ распознаёт OpenAPI и Swagger по содержимому JSON и YAML, в том числе в файлах `*openapi*.json`, `*openapi*.yaml`, `*openapi*.yml`, `*swagger*.json`, `*swagger*.yaml` и `*swagger*.yml`. Карточки операций показывают параметры, тела запросов, ответы, примеры и способы авторизации.
 

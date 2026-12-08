@@ -1,5 +1,5 @@
 {
-  "extension.description": "Edit Markdown and spreadsheets, explore JSON and YAML, and inspect OpenAPI, logs and diagrams in VS Code.",
+  "extension.description": "An all-in-one editor and viewer for Markdown, Excel and CSV, structured data, APIs, logs, diagrams, and 3D models in VS Code.",
   "editor.spreadsheet": "AnyPeakZ · Spreadsheet",
   "editor.data": "AnyPeakZ · Structured Data",
   "command.paragraph": "AnyPeakZ: Paragraph",
@@ -12,5 +12,6 @@
   "command.save": "AnyPeakZ: Save",
   "command.search": "AnyPeakZ: Find in Document",
   "editor.inspect": "AnyPeakZ · File Viewer",
-  "editor.inspectSpec": "AnyPeakZ · JSON / YAML"
+  "editor.inspectSpec": "AnyPeakZ · JSON / YAML",
+  "editor.model": "AnyPeakZ · 3D Preview"
 }

@@ -1,6 +1,5 @@
 .inspect-main { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
 .inspect-editor .workspace { flex: 1; min-height: 0; }
-#inspect-title { padding-inline: 5px 8px; }
 #inspect-actions:empty { display: none; }
 .inspect-columns, .inspect-row {
     display: grid;

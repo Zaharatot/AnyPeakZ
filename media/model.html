@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{{nonce}}' 'wasm-unsafe-eval'; style-src {{csp}}; connect-src {{csp}} data: blob:; img-src {{csp}} data: blob:; worker-src blob:;">
+    <link rel="stylesheet" href="{{stylesheet}}">
+    <link rel="stylesheet" href="{{extraStylesheet}}">
+    <title>{{t_modelViewer}}</title>
+</head>
+<body class="model-editor">
+    <header class="top">
+        <div class="toolbar" aria-label="{{t_modelViewer}}">
+            <div class="model-actions" hidden>
+                <div id="animation-tools" hidden>
+                    <select id="animation-list" aria-label="{{t_modelAnimation}}"></select>
+                    <button id="animation-play" type="button" class="toolbar-icon-button" aria-label="{{t_modelPlay}}" title="{{t_modelPlay}}" aria-pressed="false"><span aria-hidden="true">▶</span></button>
+                </div>
+                <button id="model-fit" type="button" class="toolbar-icon-button" aria-label="{{t_modelFit}}" title="{{t_modelFit}}"><span class="model-fit-icon" aria-hidden="true"></span></button>
+                <button id="model-wire" type="button" class="toolbar-icon-button" aria-label="{{t_modelWire}}" title="{{t_modelWire}}" aria-pressed="false"><span class="model-wire-icon" aria-hidden="true"></span></button>
+                <button id="model-grid" type="button" class="toolbar-icon-button" aria-label="{{t_modelGrid}}" title="{{t_modelGrid}}" aria-pressed="true"><span class="model-grid-icon" aria-hidden="true"></span></button>
+                <button id="model-outline-toggle" type="button" class="toolbar-icon-button" aria-label="{{t_modelObjects}}" title="{{t_modelObjects}}" aria-controls="model-outline" aria-expanded="false"><span class="outline-icon" aria-hidden="true"></span></button>
+            </div>
+        </div>
+    </header>
+    <main class="model-workspace">
+        <aside id="model-outline" aria-label="{{t_modelObjects}}" hidden></aside>
+        <div id="model-stage">
+            <div id="model-status" role="status">
+                <span id="model-status-text">{{t_modelLoading}}</span>
+                <small id="model-status-detail" hidden></small>
+                <progress id="model-progress" hidden></progress>
+            </div>
+        </div>
+    </main>
+    <footer id="model-footer" hidden><span id="model-stats"></span><span id="model-warning" hidden></span><span class="model-hint">{{t_modelControls}}</span></footer>
+    <script type="module" nonce="{{nonce}}" src="{{script}}"></script>
+</body>
+</html>

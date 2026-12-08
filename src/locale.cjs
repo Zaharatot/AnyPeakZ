@@ -87,7 +87,7 @@ const ru = {
 };
 
 Object.assign(en, {
-    inspectVisual: 'Visual view', inspectSubtitles: 'Subtitles', inspectLogs: 'Logs', inspectDiagram: 'Diagram',
+    inspectVisual: 'Visual view',
     inspectMethod: 'Method', inspectPath: 'Path', inspectSummary: 'Summary', inspectStatus: 'Status', inspectURL: 'URL / Host',
     inspectDuration: 'Duration', inspectSize: 'Size', inspectTime: 'Time', inspectLevel: 'Level', inspectMessage: 'Message',
     inspectPosition: 'Position', inspectSourceId: 'Source ID',
@@ -103,7 +103,7 @@ Object.assign(en, {
     inspectProviderLimit: 'This file provider does not support loading large files in chunks.'
 });
 Object.assign(ru, {
-    inspectVisual: 'Визуальный просмотр', inspectSubtitles: 'Субтитры', inspectLogs: 'Журналы', inspectDiagram: 'Диаграмма',
+    inspectVisual: 'Визуальный просмотр',
     inspectMethod: 'Метод', inspectPath: 'Путь', inspectSummary: 'Описание', inspectStatus: 'Статус', inspectURL: 'URL / Хост',
     inspectDuration: 'Длительность', inspectSize: 'Размер', inspectTime: 'Время', inspectLevel: 'Уровень', inspectMessage: 'Сообщение',
     inspectPosition: 'Смещение', inspectSourceId: 'ID источника',
@@ -132,6 +132,29 @@ Object.assign(ru, {
     apiRequestBody: 'Тело запроса', apiResponses: 'Ответы', apiExample: 'Пример', apiDefault: 'По умолчанию', apiAllowedValues: 'Допустимые значения',
     apiRequired: 'Обязательный', apiDeprecated: 'Устаревший', apiWebhooks: 'Вебхуки', apiSecurity: 'Авторизация', apiCallbacks: 'Обратные вызовы',
     apiOverflow: 'Часть полей этого большого блока доступна в исходнике.'
+});
+
+Object.assign(en, {
+    modelViewer: '3D preview', modelFit: 'Fit model', modelWire: 'Wireframe', modelGrid: 'Show grid', modelObjects: 'Scene objects',
+    modelAnimation: 'Animation', modelPlay: 'Play animation', modelPause: 'Pause animation',
+    modelLoading: 'Loading model…', modelBuilding: 'Preparing geometry…',
+    modelLoadFailed: 'Could not preview this model.', modelNoGeometry: 'This file contains no displayable geometry.',
+    modelNoWebGL: '3D preview needs WebGL 2. Check hardware acceleration in VS Code.',
+    modelMissingAssets: 'Some referenced materials or textures could not be loaded.',
+    modelExternalAsset: 'Model resources must be local files in the model folder or workspace.',
+    modelObject: 'Object', modelTriangles: 'triangles', modelPoints: 'points', modelMeshes: 'meshes',
+    modelControls: 'Drag to orbit · Wheel to zoom · Right-drag to pan'
+});
+Object.assign(ru, {
+    modelViewer: 'Предпросмотр 3D', modelFit: 'Вписать модель', modelWire: 'Каркас', modelGrid: 'Показать сетку', modelObjects: 'Объекты сцены',
+    modelAnimation: 'Анимация', modelPlay: 'Воспроизвести анимацию', modelPause: 'Приостановить анимацию',
+    modelLoading: 'Загрузка модели…', modelBuilding: 'Подготовка геометрии…',
+    modelLoadFailed: 'Не удалось открыть предпросмотр модели.', modelNoGeometry: 'В файле нет геометрии для просмотра.',
+    modelNoWebGL: 'Для 3D-предпросмотра нужен WebGL 2. Проверьте аппаратное ускорение в VS Code.',
+    modelMissingAssets: 'Часть материалов или текстур модели не загрузилась.',
+    modelExternalAsset: 'Ресурсы модели должны быть локальными файлами в папке модели или рабочей области.',
+    modelObject: 'Объект', modelTriangles: 'треугольников', modelPoints: 'точек', modelMeshes: 'мешей',
+    modelControls: 'Перетаскивание — вращение · Колесо — масштаб · Правая кнопка — сдвиг'
 });
 
 const languageOf = language => language?.toLowerCase().split(/[-_]/)[0] === 'ru' ? 'ru' : 'en';

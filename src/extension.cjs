@@ -5,6 +5,7 @@ const { difference, mergeText } = require('./text-sync.cjs');
 const { languageOf, messagesFor } = require('./locale.cjs');
 const { registerWorkbook } = require('./workbook-extension.cjs');
 const { registerInspector } = require('./inspect-extension.cjs');
+const { registerModelViewer } = require('./model-extension.cjs');
 const { imageAsset } = require('./image-assets.cjs');
 
 const viewType = 'markdownStudio.editor';
@@ -18,6 +19,7 @@ function activate(context) {
     const dataProvider = new MarkdownEditor(context.extensionUri, { viewType: dataViewType, page: 'data', bundle: 'data-editor' });
     const workbookProvider = registerWorkbook(context);
     const inspectorProvider = registerInspector(context);
+    registerModelViewer(context);
     context.subscriptions.push(vscode.window.registerCustomEditorProvider(viewType, provider, {
         webviewOptions: { retainContextWhenHidden: true },
         supportsMultipleEditorsPerDocument: true

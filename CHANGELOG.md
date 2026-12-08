@@ -4,6 +4,13 @@
 
 ## English
 
+### 1.7.0
+
+- **Interactive 3D preview.** Open GLB, glTF, OBJ, STL, PLY, FBX, 3MF, Draco, and USD files directly in VS Code. USDZ, USDA, and USDC are also supported.
+- **Model controls.** Orbit, zoom, pan, fit the model to the viewport, and toggle the wireframe or grid. Use the scene outline to focus on individual objects and play animation clips when the file contains them.
+- **Model assets.** Preview PLY and Draco point clouds, glTF models compressed with Draco or Meshopt, and OBJ materials from linked MTL files.
+- **Editor toolbar.** Removed duplicate file names and format labels from the toolbar.
+
 ### 1.6.2
 
 - **Markdown images.** Use the **Insert image** button to add an image from a URL or a local file path, with optional alt text. The visual editor displays the image. Source mode shows the Markdown image link.
@@ -17,6 +24,13 @@
 - **Scroll position.** Switching between the visual editor and source mode keeps your place in the document, including when the search pane is open.
 
 ## Русский
+
+### 1.7.0
+
+- **Интерактивный 3D-предпросмотр.** Открывайте GLB, glTF, OBJ, STL, PLY, FBX, 3MF, Draco и USD прямо в VS Code. Поддерживаются также USDZ, USDA и USDC.
+- **Управление видом.** Вращайте и приближайте модель, сдвигайте камеру, вписывайте модель в окно и переключайте каркас и сетку. В дереве сцены можно выбрать отдельный объект, а встроенные анимации можно воспроизводить в предпросмотре.
+- **Ресурсы моделей.** Поддерживаются облака точек PLY и Draco, модели glTF со сжатием Draco или Meshopt и материалы OBJ из связанных файлов MTL.
+- **Панель редактора.** Убраны дублирующие имена файлов и подписи форматов.
 
 ### 1.6.2
 

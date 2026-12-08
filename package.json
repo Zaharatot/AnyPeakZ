@@ -2,9 +2,13 @@
   "name": "anypeakz",
   "displayName": "AnyPeakZ",
   "description": "%extension.description%",
-  "version": "1.6.2",
+  "version": "1.7.0",
   "publisher": "zaharatot",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Zaharatot/AnyPeakZ.git"
+  },
   "icon": "media/icon.png",
   "type": "module",
   "engines": {
@@ -12,11 +16,40 @@
   },
   "categories": [
     "Formatters",
+    "Visualization",
     "Other"
   ],
   "keywords": [
-    "markdown", "spreadsheet", "csv", "xlsx", "json", "yaml", "xml", "toml", "env", "openapi", "swagger",
-    "graphql", "sql", "har", "logs", "subtitles", "mermaid", "plantuml", "graphviz", "diagram"
+    "markdown",
+    "spreadsheet",
+    "csv",
+    "xlsx",
+    "json",
+    "yaml",
+    "xml",
+    "toml",
+    "env",
+    "openapi",
+    "swagger",
+    "graphql",
+    "sql",
+    "har",
+    "logs",
+    "subtitles",
+    "mermaid",
+    "plantuml",
+    "graphviz",
+    "diagram",
+    "excel",
+    "editor",
+    "preview",
+    "viewer",
+    "csv-editor",
+    "3d",
+    "glb",
+    "gltf",
+    "obj",
+    "stl"
   ],
   "galleryBanner": {
     "color": "#172334",
@@ -35,6 +68,7 @@
     "src/locale.cjs",
     "src/workbook-extension.cjs",
     "src/inspect-extension.cjs",
+    "src/model-extension.cjs",
     "media/editor.html",
     "media/editor.css",
     "media/workbook.html",
@@ -44,9 +78,13 @@
     "media/icon.png",
     "media/inspect.html",
     "media/inspect.css",
+    "media/model.html",
+    "media/model.css",
     "dist/editor.js",
     "dist/data-editor.js",
     "dist/inspect-editor.js",
+    "dist/model-editor.js",
+    "dist/model-draco/*",
     "dist/inspect-file.cjs",
     "dist/workbook-editor.js",
     "dist/workbook-file.cjs",
@@ -351,6 +389,25 @@
           }
         ],
         "priority": "default"
+      },
+      {
+        "viewType": "markdownStudio.model",
+        "displayName": "%editor.model%",
+        "selector": [
+          { "filenamePattern": "*.glb" },
+          { "filenamePattern": "*.gltf" },
+          { "filenamePattern": "*.obj" },
+          { "filenamePattern": "*.stl" },
+          { "filenamePattern": "*.ply" },
+          { "filenamePattern": "*.fbx" },
+          { "filenamePattern": "*.3mf" },
+          { "filenamePattern": "*.drc" },
+          { "filenamePattern": "*.usd" },
+          { "filenamePattern": "*.usda" },
+          { "filenamePattern": "*.usdc" },
+          { "filenamePattern": "*.usdz" }
+        ],
+        "priority": "default"
       }
     ],
     "commands": [
@@ -484,6 +541,18 @@
       "workbench.editorAssociations": {
         "*.md": "markdownStudio.editor",
         "*.markdown": "markdownStudio.editor",
+        "*.glb": "markdownStudio.model",
+        "*.gltf": "markdownStudio.model",
+        "*.obj": "markdownStudio.model",
+        "*.stl": "markdownStudio.model",
+        "*.ply": "markdownStudio.model",
+        "*.fbx": "markdownStudio.model",
+        "*.3mf": "markdownStudio.model",
+        "*.drc": "markdownStudio.model",
+        "*.usd": "markdownStudio.model",
+        "*.usda": "markdownStudio.model",
+        "*.usdc": "markdownStudio.model",
+        "*.usdz": "markdownStudio.model",
         "*.csv": "markdownStudio.sheet",
         "*.tsv": "markdownStudio.sheet",
         "*.tab": "markdownStudio.sheet",
@@ -589,6 +658,7 @@
     "json5": "2.2.3",
     "jsonc-parser": "3.3.1",
     "marked": "18.4.0",
+    "meshoptimizer": "1.3.0",
     "prosemirror-commands": "1.7.2",
     "prosemirror-history": "1.5.3",
     "prosemirror-inputrules": "1.7.0",
@@ -598,6 +668,7 @@
     "prosemirror-state": "1.4.4",
     "prosemirror-tables": "1.8.5",
     "prosemirror-view": "1.44.1",
+    "three": "0.187.0",
     "toml-eslint-parser": "1.0.3"
   },
   "dependencies": {
